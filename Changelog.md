@@ -20,16 +20,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Interrogation rooms with effectiveness bonuses
 - Dramatic interrogation chair system
 - Criminal case management (one case per pawn)
-- Basic punishment system (Imprisonment, Beating, Execution, Fine)
+- Basic punishment system (Imprisonment, Beating, Execution, Fine, Exile)
 - Justice tab main window with Open Cases and Convictions tabs
 - Pawn inspect tab showing crime history
 - Social impact system (thoughts and opinion modifiers)
 - Contraband system with ideology integration
 - Trespassing detection for hostile pawns
 - Toxic gas attribution tracking
-- False accusation foundation
-- Hidden identity system for infiltrators
-- Evidence planting mechanics
+- **Phase 6.3: False Accusation System**
+  - Grudge-based false reporting (colonists with -20 opinion can falsely accuse)
+  - Sanguophage frame-ups (bloodfeeders plant fake evidence)
+  - Intelligent criminal evidence planting
+  - Truth discovery through interrogation, evidence analysis, and witness contradictions
+  - Full exoneration system (clears records, cancels punishments, restores social standing)
+  - False accuser punishment (new FalseAccusation crime type)
+  - 8 new thoughts (FalselyAccused, JusticeRestored, ExposedAsLiar, etc.)
+  - Disputed crime indicators based on inconsistency scoring
+  - Automated truth discovery checks (every 3 hours)
+  - Automated false accusation generation (every 6 hours)
+- **Phase 6.2: Clue & Evidence System**
+  - 7 clue types (BloodStain, Footprint, ToolMark, DroppedItem, FabricScrap, FingerprintTrace, WitnessReport)
+  - Progressive revelation system (3 stages: 25%, 50%, 100%)
+  - Clue analysis jobs (Research priority)
+  - Evidence planting for smart criminals
+  - MapComponent_EvidenceManager for tracking
+- **Phase 6.1: Foundation**
+  - Hidden identity system for infiltrators
+  - Phase 6 settings (6 new tuning parameters)
+  - 60+ translation keys
 
 #### Changed
 - Refactored crime tracking from debt-based to state-based system

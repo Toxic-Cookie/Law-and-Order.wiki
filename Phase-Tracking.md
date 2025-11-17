@@ -539,13 +539,122 @@ Six new tuning parameters:
 - **Build Status:** ✅ 0 errors, 0 warnings
 - **Testing:** ✅ Clue spawning, analysis, and revelation verified
 
-### Upcoming Phases (Planned)
+### Phase 6.3: False Accusation System (✅ COMPLETE)
+**Date Completed:** November 16, 2025
 
-#### Phase 6.3: False Accusation System (Week 2-3)
-- Grudge-based false reporting
-- Sanguophage frame-ups
-- Truth discovery mechanics
-- Exoneration system
+#### Systems Implemented
+
+##### 1. False Accusation Generation (✅ COMPLETE)
+**File:** `Source/Investigation/FalseAccusationGenerator.cs` (350 lines)
+- **Grudge-Based Accusations:** Colonists with grudges (-20 opinion or worse) can falsely accuse enemies
+  - 5% chance per check when grudge exists
+  - Periodic checks every 6 hours via WorldComponent_JusticeManager
+  - Fake evidence planting
+- **Sanguophage Frame-Ups:** Bloodfeeders with hidden identities frame colonists for their crimes
+  - 25% base chance, modified by intelligence
+  - Plants fake bloodstain evidence
+  - Points clues to scapegoat instead of actual criminal
+- **Intelligent Criminal Planting:** Smart criminals (60%+ intelligence) frame others
+  - 30% chance weighted by intelligence
+  - Selects scapegoats strategically
+  - Plants evidence pointing to victims with bad social standing
+
+##### 2. Truth Discovery System (✅ COMPLETE)
+**File:** `Source/Investigation/TruthDiscoveryUtils.cs` (315 lines)
+- **Three Discovery Methods:**
+  1. **Interrogation Discovery:** Social skill + interrogator skill boosts (15% base chance)
+  2. **Evidence Analysis:** Intellectual skill detects planted evidence (15% base chance + 2% per intellectual level)
+  3. **Witness Contradictions:** Periodic checks reveal inconsistencies (5% per check)
+- **Inconsistency Scoring:** Crimes get "disputed" status based on:
+  - Weak evidence strength (<0.3)
+  - Single witness testimony
+  - Witnesses with grudges against accused
+  - Planted evidence detection
+- **Automated Truth Checking:** WorldComponent runs truth discovery every 3 hours
+
+##### 3. Exoneration System (✅ COMPLETE)
+**File:** `Source/Investigation/ExonerationSystem.cs` (285 lines)
+- **Full Exoneration Workflow:**
+  1. Remove false crime from criminal record (marked as [EXONERATED])
+  2. Update/dismiss criminal case if no remaining crimes
+  3. Cancel active punishments (prisoners released from imprisonment)
+  4. Restore social standing and apply positive thoughts
+  5. Charge false accuser with FalseAccusation crime
+- **False Accuser Punishment:**
+  - New FalseAccusation crime type added to enum
+  - Colony-wide opinion penalty
+  - ExposedAsLiar thought (-15 mood)
+  - Social memory system integration
+- **Exonerated Pawn Benefits:**
+  - JusticeRestored thought (+8 mood, 10 days)
+  - FalselyAccused thought removed
+  - Opinion boost from other colonists
+
+##### 4. Social Impact System (✅ COMPLETE)
+**File:** `Defs/ThoughtDefs/Thoughts_FalseAccusation.xml` (120 lines)
+- **8 New Thought Defs:**
+  - **FalselyAccused:** -12 mood, 15 days (stackable x3)
+  - **JusticeRestored:** +8 mood, 10 days (exoneration)
+  - **ExposedAsLiar:** -15 mood, 20 days (caught lying)
+  - **MadeFalseAccusation:** -15 opinion for 60 days (social)
+  - **FalselyAccusedMe:** -25 opinion for 60 days (social)
+  - **WitnessedTruthRevealed:** +3 mood, 5 days
+  - **KnowFalseConviction:** -6 mood, 15 days
+  - **FalseAccuserPunished:** +6 mood, 12 days (victim satisfaction)
+
+##### 5. WorldComponent Integration (✅ COMPLETE)
+**File:** `Source/Components/WorldComponent_JusticeManager.cs` (modified)
+- **Periodic System Checks:**
+  - False accusation generation: Every 6 hours
+  - Truth discovery checks: Every 3 hours
+- **Helper Methods:**
+  - GetOrCreateCaseForPawn() alias added
+  - Automatic exoneration when truth discovered
+  - Integration with existing conviction system
+
+##### 6. JobDriver Integration (✅ COMPLETE)
+**Files Modified:**
+- `Source/Investigation/JobDriver_InvestigateCase.cs` (interrogation truth discovery)
+- `Source/Investigation/JobDriver_AnalyzeClue.cs` (evidence analysis truth discovery)
+- Both job drivers now check for truth discovery and automatically trigger exoneration
+
+##### 7. Translation System (✅ COMPLETE)
+**File:** `Languages/English/Keyed/LawAndOrder_Keys.xml`
+**60+ New Translation Keys:**
+- Crime type label (FalseAccusation)
+- False accusation messages (grudge, sanguophage)
+- Truth discovery messages (interrogation, evidence, contradiction, generic)
+- Truth discovery letters (title, body)
+- Exoneration messages and letters
+- UI indicators (DISPUTED, FALSE ACCUSATION, PLANTED EVIDENCE, EXONERATED)
+- UI tooltips (disputed tooltip, false accusation tooltip, exonerate tooltip)
+- UI buttons (Exonerate, Exonerate All)
+- 6 settings descriptions
+
+#### Statistics
+- **Files Created:** 3 (950 total lines)
+  - FalseAccusationGenerator.cs (350 lines)
+  - TruthDiscoveryUtils.cs (315 lines)
+  - ExonerationSystem.cs (285 lines)
+- **Files Modified:** 5
+  - Hediff_Crimes.cs (FalseAccusation crime type added)
+  - WorldComponent_JusticeManager.cs (periodic checks added)
+  - JobDriver_InvestigateCase.cs (truth discovery integration)
+  - JobDriver_AnalyzeClue.cs (truth discovery integration)
+  - LawAndOrder_Keys.xml (60+ translation keys)
+- **Defs Created:** 1 (Thoughts_FalseAccusation.xml, 120 lines)
+- **Build Status:** ✅ 0 errors, 0 warnings
+- **Deployment:** ✅ All files compiled successfully
+
+#### Key Features
+- **Three False Accusation Types:** Grudge, sanguophage, intelligent criminal
+- **Three Discovery Methods:** Interrogation, evidence analysis, witness contradictions
+- **Full Exoneration Process:** Record clearing, punishment cancellation, social restoration
+- **False Accuser Consequences:** New crime type, social penalties, colony-wide impact
+- **Automatic Systems:** Periodic generation and truth discovery checks
+- **Social Drama:** 8 new thoughts create complex emotional narratives
+
+### Upcoming Phases (Planned)
 
 #### Phase 6.4: Hidden Identity System (Week 3)
 - Fake name generation
@@ -589,8 +698,10 @@ Six new tuning parameters:
 | Nov 14, 2025 | Phase 4 | Punishment system complete |
 | Nov 14, 2025 | Phase 5 | Investigation system started |
 | Nov 16, 2025 | Phase 5 | Theatrical interrogation complete |
-| Nov 16, 2025 | Phase 6 | Foundation complete (15%) |
-| TBD | Phase 6 | False accusations implementation |
+| Nov 16, 2025 | Phase 6.1 | Foundation complete |
+| Nov 16, 2025 | Phase 6.2 | Clue & Evidence system complete |
+| Nov 16, 2025 | Phase 6.3 | False Accusation system complete |
+| TBD | Phase 6.4+ | Hidden identities & beyond |
 | TBD | Phase 7+ | Future development |
 
 ---
@@ -622,7 +733,9 @@ Six new tuning parameters:
 | Phase 4 | 0 | 0 | ✅ Clean |
 | Phase 5 | 0 | 0 | ✅ Clean |
 | Phase 6.1 | 0 | 0 | ✅ Clean |
+| Phase 6.2 | 0 | 0 | ✅ Clean |
+| Phase 6.3 | 0 | 0 | ✅ Clean |
 
 ---
 
-**Page Last Updated:** November 16, 2025
+**Page Last Updated:** November 16, 2025 (Phase 6.3 complete)

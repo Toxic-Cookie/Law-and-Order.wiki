@@ -3,11 +3,11 @@
 **Last Updated**: November 16, 2025
 **Current Branch**: phase-0-foundation
 **RimWorld Version**: 1.6.4628
-**Latest Build**: Phase 5 Complete
+**Latest Build**: Phase 6.3 Complete
 
 ## Executive Summary
 
-Law and Order is in active development with core crime detection, witness mechanics, investigation, and punishment systems fully implemented and functional. Phase 6 (false accusations and infiltration) is currently in design phase.
+Law and Order is in active development with core crime detection, witness mechanics, investigation, and punishment systems fully implemented and functional. Phase 6 (Intelligence & Subterfuge) is in progress with three sub-phases complete: Foundation (6.1), Clue & Evidence (6.2), and False Accusations (6.3).
 
 ## Implementation Status by Phase
 
@@ -237,8 +237,8 @@ Law and Order is in active development with core crime detection, witness mechan
 
 ---
 
-### 🚧 Phase 6: False Accusations & Infiltration (IN PROGRESS)
-**Status**: 35% Complete - Clue System Fully Implemented
+### 🚧 Phase 6: Intelligence & Subterfuge (IN PROGRESS)
+**Status**: 45% Complete - False Accusation System Implemented
 **Date Started**: November 16, 2025
 **Estimated Completion**: December 2025
 
@@ -407,7 +407,7 @@ None currently tracked. Report issues at: [GitHub Issues](https://github.com/You
 
 ## Next Implementation Priority
 
-### Phase 6.3: False Accusation System (NEXT)
+### Phase 6.4: Hidden Identity System (NEXT)
 
 **Estimated Duration**: 2-3 weeks
 **Priority**: High
@@ -462,7 +462,7 @@ None currently tracked. Report issues at: [GitHub Issues](https://github.com/You
 
 ## Future Steps
 
-1. **Phase 6.3+** - Continue false accusations and infiltration implementation
+1. **Phase 6.4+** - Continue with hidden identities and infiltration implementation
 2. **Balance Pass** - Tune evidence thresholds and confession chances
 3. **Polish** - UI improvements, icons, sound effects
 4. **Public Testing** - Alpha release for community feedback
