@@ -237,35 +237,43 @@ Law and Order is in active development with core crime detection, witness mechan
 
 ---
 
-### 🚧 Phase 6: False Accusations & Infiltration (IN DESIGN)
-**Status**: Design Complete, Implementation Not Started
-**Estimated Duration**: 4-6 weeks
+### 🚧 Phase 6: False Accusations & Infiltration (IN PROGRESS)
+**Status**: 35% Complete - Clue System Fully Implemented
+**Date Started**: November 16, 2025
+**Estimated Completion**: December 2025
 
-**Planned Systems**:
+**✅ Completed Systems**:
 
-1. **Hidden Identity System**
-   - Sanguophages hide bloodfeeder gene
-   - Infiltrators use fake names and backstories
-   - Discovery progress system (0-100%)
-   - Dramatic reveal events
+1. **Clue & Evidence System** (COMPLETE)
+   - Physical clues at crime scenes (7 types: Blood, Footprint, ToolMark, DroppedItem, FabricScrap, FingerprintTrace, WitnessReport)
+   - Study/analysis jobs (JobDriver_AnalyzeClue, WorkGiver_AnalyzeClue)
+   - Progressive revelation system with 3 stages (25%, 50%, 100%)
+   - Evidence planting by smart criminals (EvidencePlanter.cs)
+   - Clue spawn cooldown (5-minute minimum between spawns)
+   - Clue degradation (10 day default decay time)
+   - Crime-to-clue linking system
+   - MapComponent_EvidenceManager for tracking
 
-2. **Clue & Evidence System**
-   - Physical clues at crime scenes (Anomaly DLC-inspired)
-   - Study/analysis jobs for researchers
-   - Progressive revelation system
-   - Evidence planting by smart criminals
+2. **Hidden Identity System** (BASIC/PARTIAL)
+   - CompHiddenIdentity component structure
+   - HiddenIdentity class with progressive discovery
+   - Basic infiltrator detection framework
+   - Settings for false accusation rate, spawn chance
 
-3. **Intelligence Gathering System**
+**🚧 In Progress Systems**:
+
+3. **False Accusation System** (PARTIAL)
+   - Crime class extended with false accusation fields
+   - Evidence class supports planted evidence tracking
+   - Foundation complete, gameplay mechanics needed
+
+**⏳ Planned Systems**:
+
+4. **Intelligence Gathering System**
    - Infiltrators scan colony defenses
    - Gather wealth, schedule, and layout intel
    - Transmit intelligence when leaving
    - Harder raids based on gathered intel
-
-4. **False Accusation System**
-   - Grudge-based false reports (12% chance)
-   - Vampire frame-ups
-   - Planted evidence
-   - Truth discovery through investigation
 
 5. **Social Manipulation & Accomplice System**
    - Mood-based recruitment vulnerability
@@ -278,9 +286,7 @@ Law and Order is in active development with core crime detection, witness mechan
    - Relationship bias
    - False witness mechanics
 
-**Design Document**: Phase_6_Design_Blueprint.md (1,500+ lines)
-
-**Status**: Awaiting approval to begin implementation
+**Build Status**: ✅ 0 errors, 0 warnings
 
 ---
 
@@ -301,14 +307,28 @@ Law and Order is in active development with core crime detection, witness mechan
 | Trespassing | MapComponent home area check | ✅ Working |
 | Vandalism | HP threshold check (>50% HP) | ✅ Working |
 
-### Evidence & Clue Spawn System (November 16, 2025)
-✅ **Complete** - Crime scene evidence generation:
-- Blood stains at murder/assault scenes
-- Footprints near crime locations
-- Tool marks on damaged buildings
-- Clue spawn cooldown system (5-minute minimum between spawns)
-- Crime-to-clue linking
-- UI integration showing clues at crime scenes
+### Evidence & Clue System (November 16, 2025)
+✅ **COMPLETE** - Comprehensive crime scene evidence system:
+
+**Clue Types (7 total)**:
+- BloodStain: High reliability (0.8), violent crimes
+- Footprint: Medium reliability (0.6), movement tracking
+- ToolMark: High reliability (0.7), property destruction
+- DroppedItem: Very High reliability (0.9), careless criminals
+- FabricScrap: Medium reliability (0.6), struggle evidence
+- FingerprintTrace: High reliability (0.8), touch evidence
+- WitnessReport: Variable reliability, from interrogations
+
+**Features**:
+- Automatic clue spawning (1-3 per crime based on type)
+- Progressive revelation system (25%, 50%, 100% analysis stages)
+- Clue analysis jobs (JobDriver_AnalyzeClue, WorkGiver_AnalyzeClue)
+- Evidence planting by infiltrators (EvidencePlanter.cs)
+- Clue spawn cooldown (5-minute minimum per location)
+- Clue degradation (10-day default decay time)
+- Crime-to-clue linking system
+- MapComponent_EvidenceManager tracking
+- Full save/load support
 
 ---
 
@@ -385,9 +405,64 @@ None currently tracked. Report issues at: [GitHub Issues](https://github.com/You
 
 ---
 
-## Next Steps
+## Next Implementation Priority
 
-1. **Phase 6 Implementation** - Begin false accusations and infiltration systems
+### Phase 6.3: False Accusation System (NEXT)
+
+**Estimated Duration**: 2-3 weeks
+**Priority**: High
+
+**Systems to Implement**:
+
+1. **Grudge-Based False Reporting**
+   - Detect colonist relationships with negative opinion (-20 or worse)
+   - 12% chance (configurable) to file false accusation when grudge exists
+   - Generate false crime record with planted evidence
+   - Link false accuser to false evidence
+
+2. **Sanguophage Frame-Up System**
+   - Sanguophages with CompHiddenIdentity can frame colonists
+   - Plant fake bloodfeeder evidence at crime scenes
+   - Create false accusations to divert suspicion
+   - Intelligence-based success rate
+
+3. **Truth Discovery Mechanics**
+   - Investigation can reveal inconsistencies in evidence
+   - Interrogation of false accuser can expose lies
+   - Social skill checks vs manipulation resistance
+   - 15% base chance (configurable) to discover truth per investigation
+
+4. **Exoneration System**
+   - Clear falsely accused pawn's criminal record
+   - Punish false accuser (new crime type: False Accusation)
+   - Restore social standings and relationships
+   - Generate appropriate thoughts and mood effects
+
+5. **UI Integration**
+   - Display false accusation indicators in Justice tab
+   - Show "disputed" status on crimes with conflicting evidence
+   - Highlight when investigations reveal truth
+   - Add exoneration action button
+
+**Dependencies**:
+- ✅ Clue system (complete)
+- ✅ Evidence planting (complete)
+- ✅ Crime class extensions (complete)
+- ✅ Settings framework (complete)
+
+**Required New Code**:
+- FalseAccusationGenerator.cs (~200 lines)
+- TruthDiscoveryUtils.cs (~150 lines)
+- ExonerationSystem.cs (~180 lines)
+- New crime type: FalseAccusation
+- New thoughts: FalselyAccused, JusticeRestored, ExposedAsLiar
+- Integration with existing investigation and interrogation systems
+
+---
+
+## Future Steps
+
+1. **Phase 6.3+** - Continue false accusations and infiltration implementation
 2. **Balance Pass** - Tune evidence thresholds and confession chances
 3. **Polish** - UI improvements, icons, sound effects
 4. **Public Testing** - Alpha release for community feedback

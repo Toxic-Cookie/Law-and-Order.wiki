@@ -71,13 +71,50 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Version History
 
-### [0.6.0] - 2025-11-16 (Phase 6 Foundation)
+### [0.6.2] - 2025-11-16 (Phase 6.2 - Clue System Complete)
+
+#### Added
+- **Complete crime scene clue system**
+  - 7 clue types: BloodStain, Footprint, ToolMark, DroppedItem, FabricScrap, FingerprintTrace, WitnessReport
+  - Automatic clue spawning at crime scenes (1-3 per crime)
+  - Clue spawn cooldown system (5-minute minimum per location)
+  - Clue degradation system (10-day default decay time)
+- **Clue analysis jobs**
+  - JobDriver_AnalyzeClue for studying clues
+  - WorkGiver_AnalyzeClue for Research work priority
+  - Progressive revelation system (25%, 50%, 100% stages)
+  - Visual progress bars during analysis
+- **Evidence planting system**
+  - Smart criminals can plant false clues (EvidencePlanter.cs)
+  - Intelligence-based planting quality
+  - Points to scapegoat instead of real perpetrator
+  - Detectable through careful investigation
+- **MapComponent_EvidenceManager**
+  - Tracks all evidence and clues on map
+  - Crime-to-clue linking system
+  - Spawn cooldown tracking
+  - Full save/load persistence
+
+#### Changed
+- Enhanced investigation system with physical clue analysis
+- Crime detection now spawns discoverable evidence at scenes
+- Evidence strength calculation includes analyzed clues
+
+#### Technical
+- Implemented `CrimeSceneClue` as Thing class (567 lines)
+- Created `ClueRevelation` for progressive disclosure (52 lines)
+- Added `EvidencePlanter` for false evidence mechanics (163 lines)
+- Expanded `MapComponent_EvidenceManager` (291 lines)
+
+### [0.6.0] - 2025-11-16 (Phase 6.1 Foundation)
 
 #### Added
 - False accusation system foundation
-- Infiltrator hidden identity mechanics
-- Evidence planting capabilities
-- Clue revelation system for discovering infiltrators
+- Infiltrator hidden identity mechanics (basic framework)
+- Extended Crime class with false accusation fields
+- Extended Evidence class with planted evidence tracking
+- Phase 6 settings (false accusation rate, infiltrator spawn chance, etc.)
+- 60+ translation keys for Phase 6 features
 
 #### Changed
 - Enhanced investigation system to detect false evidence

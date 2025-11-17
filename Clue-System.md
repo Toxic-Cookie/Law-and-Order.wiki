@@ -4,7 +4,7 @@
 
 The clue system spawns physical evidence at crime scenes that can be discovered and analyzed by colonists. Inspired by Anomaly DLC's entity study mechanics, clues use a progressive revelation system to gradually uncover information about crimes and perpetrators.
 
-**Status**: Phase 6.1 Foundation complete, Phase 6.2+ expanding
+**Status**: ✅ COMPLETE (Phase 6.2 - November 16, 2025)
 
 ## Related Pages
 - [Crime Detection](Crime-Detection.md) - When clues are spawned
