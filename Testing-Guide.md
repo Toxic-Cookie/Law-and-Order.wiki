@@ -851,18 +851,17 @@ Dismissed Cases: 0
 
 | Action | Type | Description |
 |--------|------|-------------|
-| **Spawn Interrogation Table** | ToolMap | Places an interrogation table at clicked location |
-| **Spawn Interrogation Chair** | ToolMap | Places an interrogation chair at clicked location |
+| **Log Interrogation Furniture** | Action | Lists all designated interrogation tables and chairs on the map |
 
-**Setup Example:**
+**Usage:**
 ```
-1. Build a room (5x5 minimum)
-2. Use "Spawn Interrogation Table" in center
-3. Use "Spawn Interrogation Chair" x2 on sides
-4. Designate table for interrogation
-5. Assign prisoner with crimes
-6. Warden will interrogate automatically
+1. Build vanilla tables and chairs in a room
+2. Right-click furniture → "Designate for Interrogation"
+3. Use "Log Interrogation Furniture" to verify
+4. Console shows all designated furniture and locations
 ```
+
+**Note:** Interrogation uses vanilla furniture with Comp_InterrogationTable/Chair added via designation. There are no special ThingDefs to spawn.
 
 #### 13.5 Evidence System (Phase 6.2)
 
@@ -1017,11 +1016,12 @@ graph TD
 
 **Test Investigation:**
 ```
-1. Spawn Interrogation Table
-2. Spawn Interrogation Chairs
-3. Imprison suspect
-4. Wait for interrogation
-5. Check confession reveals crimes
+1. Build vanilla table and chairs in a room
+2. Right-click → Designate for Interrogation
+3. Log Interrogation Furniture to verify
+4. Imprison suspect with crimes
+5. Wait for warden to interrogate
+6. Check confession reveals crimes
 ```
 
 ### 13.9 Console Commands

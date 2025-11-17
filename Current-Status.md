@@ -301,7 +301,7 @@ Law and Order is in active development with core crime detection, witness mechan
 1. **Crime Generation** (5 actions) - Create crimes quickly for testing
 2. **Case Management** (2 actions) - Open UI and log cases
 3. **Punishment** (4 actions) - Apply punishments instantly
-4. **Investigation** (2 actions) - Spawn interrogation furniture
+4. **Investigation** (1 action) - Log designated interrogation furniture
 5. **Evidence** (5 actions) - Spawn clues and crime scenes
 6. **Infiltration** (3 actions) - Test hidden identity system
 7. **Testing** (3 actions) - Full scenarios and statistics
