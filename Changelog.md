@@ -1,0 +1,444 @@
+# Changelog
+
+All notable changes to Law and Order mod will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+---
+
+## [Unreleased]
+
+### Phase 0: Foundation (Current Development)
+
+#### Added
+- Three-state crime visibility system (Hidden, Suspected, Convicted)
+- Fog of War integration for witness detection
+- Evidence strength calculation system
+- Crime scene clue spawning and analysis
+- Investigation system with interrogation mechanics
+- Interrogation rooms with effectiveness bonuses
+- Dramatic interrogation chair system
+- Criminal case management (one case per pawn)
+- Basic punishment system (Imprisonment, Beating, Execution, Fine)
+- Justice tab main window with Open Cases and Convictions tabs
+- Pawn inspect tab showing crime history
+- Social impact system (thoughts and opinion modifiers)
+- Contraband system with ideology integration
+- Trespassing detection for hostile pawns
+- Toxic gas attribution tracking
+- False accusation foundation
+- Hidden identity system for infiltrators
+- Evidence planting mechanics
+
+#### Changed
+- Refactored crime tracking from debt-based to state-based system
+- Improved witness detection accuracy with light and weather modifiers
+- Updated UI to show crime states with badges
+- Enhanced interrogation effectiveness with room quality bonuses
+- Improved prisoner escort logic for investigations
+
+#### Fixed
+- Crash when pawn dies during investigation
+- Null reference errors in witness detection
+- Performance issues with large crime lists
+- Save/load corruption with crime references
+- Interrogation checks for downed and immobile suspects
+
+#### Technical
+- Implemented `Hediff_Crimes` for pawn crime tracking
+- Created `WorldComponent_JusticeManager` for global state management
+- Added `FogOfWarUtils` for witness detection via Real FoW
+- Implemented `CriminalCase` for case management
+- Created `Evidence` and `CrimeSceneClue` systems
+- Added `CompHiddenIdentity` for infiltrator mechanics
+- Implemented `MapComponent_EvidenceManager` for clue tracking
+
+#### Documentation
+- Created comprehensive wiki pages:
+  - Architecture Overview
+  - Technical Specifications
+  - Code Patterns and Best Practices
+  - Development Setup Guide
+  - Contributing Guide
+  - Testing Guide
+  - RimWorld Economy Reference
+- Added detailed XML documentation to all public APIs
+- Created design philosophy documentation
+- Documented implementation roadmap
+
+---
+
+## Version History
+
+### [0.6.0] - 2025-11-16 (Phase 6 Foundation)
+
+#### Added
+- False accusation system foundation
+- Infiltrator hidden identity mechanics
+- Evidence planting capabilities
+- Clue revelation system for discovering infiltrators
+
+#### Changed
+- Enhanced investigation system to detect false evidence
+- Updated crime detection to handle framings
+
+### [0.5.0] - 2025-11-15 (Phase 5 Hotfixes)
+
+#### Fixed
+- Interrogation system crashes
+- Prisoner escort issues
+- Investigation job prioritization
+- UI layout and sizing problems
+
+#### Changed
+- Improved interrogation chair placement requirements
+- Enhanced room stat calculations for interrogation effectiveness
+- Better tooltips showing disabled investigation reasons
+
+### [0.4.0] - 2025-11-14 (Phase 4 Complete)
+
+#### Added
+- Complete punishment system
+- JobDriver_AdministerBeating for physical punishments
+- JobDriver_ExecutePrisoner for executions
+- Punishment selection dialog
+- Social impact thoughts for all punishment types
+- Fine system with Hediff_Fine tracking
+
+#### Changed
+- Punishment assignment now goes through dialog selection
+- Improved punishment execution logic
+- Enhanced social network impacts
+
+### [0.3.0] - 2025-11-13 (Phase 3 Complete)
+
+#### Added
+- MainTabWindow_Justice with three tabs
+- Open Cases tab showing all active cases
+- Convictions tab showing punishment status
+- Settings tab for mod configuration
+- ITab_Pawn_Judiciary for per-pawn crime history
+- Evidence strength visualization
+- Witness count displays
+
+#### Changed
+- Complete UI redesign for state-based system
+- Improved crime categorization in UI
+- Better performance with large crime lists
+
+### [0.2.0] - 2025-11-12 (Phase 2 Complete)
+
+#### Added
+- Full Fog of War integration
+- Automatic witness detection using FoW
+- Evidence strength calculation formulas
+- Light level and weather impact on detection
+- "Caught red-handed" bonus for close witnesses
+- Crime scene clue spawning system
+- Clue analysis jobs
+
+#### Changed
+- Crime recording now automatically detects witnesses
+- Evidence calculation includes multiple factors
+- Improved performance with witness caching
+
+#### Technical
+- Created FogOfWarUtils.cs with all detection methods
+- Implemented evidence calculation algorithms
+- Added MapComponent_EvidenceManager
+
+### [0.1.0] - 2025-11-11 (Phase 1 Complete)
+
+#### Added
+- CrimeVisibilityState enum (Hidden/Suspected/Convicted)
+- Crime class with full state tracking
+- CriminalCase class for managing prosecutions
+- WorldComponent_JusticeManager for global registry
+- Hediff_Crimes for pawn crime records
+- State transition methods
+- Basic save/load functionality
+
+#### Technical
+- Implemented complete crime data structures
+- Created case management system
+- Set up justice manager component
+- Established extension methods for easy access
+
+### [0.0.1] - 2025-11-10 (Phase 0 Audit)
+
+#### Added
+- Initial project structure
+- HugsLib integration
+- Real Fog of War dependency declaration
+- Basic crime type definitions
+- Contraband system
+- MapComponent_TrespassingTracker
+- MapComponent_ToxicGasTracker
+
+#### Documentation
+- Created salvage analysis documentation
+- Defined design philosophy
+- Created implementation roadmap
+- Set up development environment
+
+---
+
+## Breaking Changes
+
+### From Debt System to State System (v0.1.0)
+
+**⚠️ BREAKING CHANGE - Requires New Save**
+
+**What Changed:**
+- Removed entire debt-based punishment system
+- Removed court hearing rituals
+- Removed penalty calculation system
+- Switched to state-based crime tracking
+
+**Migration:**
+- No migration path available
+- Must start new save game
+- Old saves will load but crimes will be in broken state
+
+**Why:**
+- Debt system fundamentally incompatible with new design
+- Ritual system too complex and restrictive
+- New state system enables better gameplay
+
+### Removed Features
+
+**Court Hearing Rituals (v0.1.0):**
+- Removed RitualOutcomeEffectWorker_Hearing
+- Removed all ritual role classes
+- Removed judge's bench furniture
+- Removed plea bargain mechanics
+
+**Rationale:** Too complex, requires Ideology DLC, not aligned with design goals
+
+**Debt System (v0.1.0):**
+- Removed Hediff_Debt
+- Removed WorldComponent_DebtManager
+- Removed all debt calculation and repayment
+
+**Rationale:** Fine punishment is now simple silver deduction, not complex debt system
+
+---
+
+## Known Issues
+
+### Current Known Issues
+
+#### Critical
+None currently
+
+#### Major
+- Performance can degrade with 1000+ crimes tracked
+  - **Workaround:** Archival system cleans up old crimes
+  - **Fix planned:** Better indexing and caching (Phase 10)
+
+#### Minor
+- False accusation detection can be inconsistent
+  - **Status:** Working as intended (represents imperfect information)
+  - **Fix planned:** Better investigation clues (Phase 6)
+
+- UI can overlap with large crime lists
+  - **Workaround:** Use scrolling
+  - **Fix planned:** UI virtualization (Phase 10)
+
+---
+
+## Compatibility
+
+### RimWorld Versions
+
+- **1.6**: ✅ Fully supported (target version)
+- **1.5**: ❌ Not supported
+- **1.4**: ❌ Not supported
+
+### Required Mods
+
+- **HugsLib**: Required for mod framework
+- **Real Fog of War**: Required for witness detection
+
+### Optional Mods
+
+- **Ideology DLC**: Enhanced features if present
+  - Contraband system uses ideology integration
+  - Crime severity varies by ideology
+  - Punishment preferences affect colonist moods
+
+- **Royalty DLC**: Minor integration
+  - Noble victim modifiers (future feature)
+
+### Known Mod Conflicts
+
+- **Prison Labor**: May conflict with imprisonment system
+  - **Status:** Testing in progress
+  - **Resolution:** Compatibility patch planned
+
+- **Psychology**: Social system conflicts possible
+  - **Status:** Minor conflicts observed
+  - **Resolution:** Load order adjustment may help
+
+- **Alternative Justice Mods**: Definite conflicts
+  - **Recommendation:** Do not use together
+
+---
+
+## Deprecation Notices
+
+### Deprecated in v0.1.0
+
+- **CrimeUtils.RecordCrime() old signature**
+  - Old: `RecordCrime(pawn, type)`
+  - New: `RecordCrime(pawn, type, location, map, victim, ...)`
+  - **Removal:** v1.0.0
+  - **Migration:** Add required parameters
+
+- **DebtUtils class**
+  - **Removed:** v0.1.0
+  - **Replacement:** Use Punishment_Fine for fines
+
+---
+
+## Future Plans
+
+### Planned Features
+
+#### Phase 6: False Accusations & Infiltration (In Progress)
+- Complete false accusation mechanics
+- Infiltrator detection mini-game
+- Corrupted investigator mechanics
+- Conspiracy detection
+
+#### Phase 7: Raid Crimes Integration
+- Automatic raider crime tracking
+- War crime definitions
+- Prisoner trial system
+- Execute prisoner integration
+
+#### Phase 8: Mental Break Integration
+- Tantrum crime recording
+- Berserk crime tracking
+- Mental state context in trials
+- Tantrum spiral detection
+
+#### Phase 9: Ideology Integration
+- Crime severity by ideology
+- Punishment preferences
+- Execution attitude integration
+- Justice roles
+
+#### Phase 10: Polish & Balance
+- UI polish and animations
+- Performance optimization
+- Balance pass on all systems
+- Bug fixes and edge cases
+
+#### Phase 11: Advanced Features (Optional)
+- Corruption system
+- Bribery mechanics
+- Conspiracy networks
+- Formal courtroom trials (optional)
+- Appeal system
+- Statute of limitations
+
+### Wishlist (Community Requests)
+
+- Reputation system across factions
+- Criminal organizations
+- Witness protection program
+- Undercover operations
+- Criminal profiling
+- Forensic science system
+
+---
+
+## Statistics
+
+### Development Progress
+
+**Overall Completion:** ~40%
+
+**Phase Status:**
+- ✅ Phase 0: Audit & Cleanup - Complete
+- ✅ Phase 1: Core State System - Complete
+- ✅ Phase 2: FoW Integration - Complete
+- ✅ Phase 3: Basic UI - Complete
+- ✅ Phase 4: Punishment System - Complete
+- 🚧 Phase 5: Investigation - In Progress (90%)
+- 🚧 Phase 6: False Accusations - In Progress (60%)
+- ⏳ Phase 7: Raid Crimes - Planned
+- ⏳ Phase 8: Mental Breaks - Planned
+- ⏳ Phase 9: Ideology - Planned
+- ⏳ Phase 10: Polish - Planned
+- ⏳ Phase 11: Advanced - Planned
+
+**Code Statistics:**
+- C# Files: 60+
+- Total Lines of Code: ~15,000
+- XML Defs: 30+
+- Translation Keys: 150+
+
+---
+
+## Credits
+
+### Development Team
+
+**Lead Developer:** Giovanni (Project Owner)
+**AI Assistant:** Claude (Anthropic Sonnet 4.5)
+
+### Contributors
+
+*(Contributors will be listed here as they contribute)*
+
+### Special Thanks
+
+- **Ludeon Studios** - For RimWorld
+- **UnlimitedHugs** - For HugsLib framework
+- **Xandvs** - For Real Fog of War mod
+- **RimWorld Modding Community** - For documentation and support
+- **Dwarf Fortress Community** - For inspiration and mechanics
+
+### Libraries Used
+
+- **Harmony** (v2.3.3) - Runtime patching
+- **HugsLib** - Mod framework
+- **Real Fog of War** - Visibility detection
+
+---
+
+## Contributing
+
+See `Contributing-Guide.md` for how to contribute to this project.
+
+All contributions are welcome, including:
+- Code contributions
+- Bug reports
+- Feature suggestions
+- Documentation improvements
+- Translations
+- Art and assets
+
+---
+
+## License
+
+*(License information to be added)*
+
+---
+
+## Links
+
+- **GitHub Repository:** *(Link to be added)*
+- **Steam Workshop:** *(Link to be added)*
+- **Discord Server:** *(Link to be added if applicable)*
+- **Issue Tracker:** *(Link to be added)*
+
+---
+
+**Last Updated:** 2025-11-16
+
+*This changelog is maintained according to the [Keep a Changelog](https://keepachangelog.com/) format.*

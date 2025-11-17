@@ -1,0 +1,587 @@
+# Law and Order - Phase Tracking
+
+**Last Updated:** November 16, 2025
+
+This page tracks the implementation status of all major development phases for the Law and Order mod.
+
+---
+
+## Current Status
+
+**Active Phase:** Phase 6 - False Accusations & Infiltration (Foundation Complete)
+**Overall Progress:** Phase 0-5 Complete, Phase 6 Foundation Complete
+
+---
+
+## Phase Overview
+
+| Phase | Name | Status | Completion | Start Date | End Date |
+|-------|------|--------|------------|------------|----------|
+| **Phase 0** | Foundation Cleanup | ✅ Complete | 100% | Nov 13, 2025 | Nov 13, 2025 |
+| **Phase 1** | Core State System | ✅ Complete | 100% | Nov 13, 2025 | Nov 13, 2025 |
+| **Phase 2** | Fog of War Integration | ✅ Complete | 100% | Nov 13, 2025 | Nov 13, 2025 |
+| **Phase 3** | Basic UI Implementation | ✅ Complete | 100% | Nov 13, 2025 | Nov 13, 2025 |
+| **Phase 4** | Conviction & Punishment | ✅ Complete | 100% | Nov 14, 2025 | Nov 14, 2025 |
+| **Phase 5** | Investigation & Interrogation | ✅ Complete | 100% | Nov 14, 2025 | Nov 16, 2025 |
+| **Phase 6** | False Accusations & Infiltration | 🔄 In Progress | 15% | Nov 16, 2025 | TBD |
+| **Phase 7+** | Future Development | ⏳ Planned | 0% | TBD | TBD |
+
+---
+
+## Phase 0: Foundation Cleanup
+
+**Status:** ✅ COMPLETE
+**Date:** November 13, 2025
+**Breaking Change:** Yes - Requires new game save
+
+### Summary
+Complete removal of incompatible debt-based punishment and ritual hearing systems to prepare for Dwarf Fortress-inspired state-based crime detection.
+
+### Systems Removed
+- **Debt System:** Hediff_Debt, DebtUtils, WorldComponent_DebtManager, 3 debt thoughts
+- **Penalty Calculation:** CrimeDefinition, PenaltyBreakdown, multipliers, category tree
+- **Court Hearing Ritual:** 12 ritual files, courtroom components, role-based seating
+- **Related Systems:** 6 thought/alert files, debug utilities
+
+### Systems Preserved
+- **Crime Tracking:** Hediff_Crimes (adapted for state system)
+- **Contraband Detection:** Removed auto-debt, added Phase 1 TODOs
+- **Crime Recording:** CrimeUtils simplified
+- **UI Stubs:** Minimal placeholders for Phase 3
+
+### Statistics
+- **Files Deleted:** 37 files
+- **Lines Removed:** ~10,217 lines
+- **Files Modified:** 7 files
+- **Files Created:** 3 new stubs
+- **Build Status:** ✅ 0 errors, 0 warnings
+
+### Next Step
+Phase 1 - Implement state-based crime detection system
+
+---
+
+## Phase 1: Core State System
+
+**Status:** ✅ COMPLETE
+**Date:** November 13, 2025
+
+### Summary
+Implementation of three-state crime visibility system (Hidden/Suspected/Convicted) with case management.
+
+### Systems Implemented
+
+#### 1. CrimeVisibilityState Enum
+- **Hidden:** Crime with no witnesses, not visible in UI
+- **Suspected:** Crime witnessed, creates active case
+- **Convicted:** Formally convicted by player
+
+#### 2. Crime Class Extensions
+- Added `visibilityState` field
+- Added `witnesses` list (Pawn references)
+- Added `evidenceStrength` field (0.0-1.0)
+- Added `caseId` field (-1 = no case)
+- Implemented `TransitionToSuspected()`
+- Implemented `TransitionToConvicted()`
+- Implemented `IsVisibleInUI()`
+- Added state query methods
+
+#### 3. CriminalCase Class
+**File:** `Source/Justice/CriminalCase.cs` (173 lines)
+- Case management with unique IDs
+- Multiple crimes per case (amendments)
+- Case status tracking (Open/Convicted/Dismissed)
+- `AddCrime()` for case amendments
+- `Convict()` to transition all crimes
+- `Dismiss()` to close case
+- `GetMostSeriousCrime()` for severity ordering
+
+#### 4. JusticeManager WorldComponent
+**File:** `Source/Components/WorldComponent_JusticeManager.cs` (169 lines)
+- Global case registry
+- Case ID auto-increment
+- `GetOrCreateCase(pawn)` - One active case per pawn
+- `GetOpenCases()`, `GetConvictedCases()`, `GetDismissedCases()`
+- `ArchiveOldCases()` - Cleanup after 60 days
+- Full save/load support (ExposeData)
+
+### Statistics
+- **New Files:** 4 (CrimeVisibilityState.cs, extended Hediff_Crimes.cs, CriminalCase.cs, WorldComponent_JusticeManager.cs)
+- **Total Lines:** ~650 lines
+- **Build Status:** ✅ 0 errors, 0 warnings
+
+### Next Step
+Phase 2 - Fog of War Integration
+
+---
+
+## Phase 2: Fog of War Integration
+
+**Status:** ✅ COMPLETE
+**Date:** November 13, 2025
+
+### Summary
+Integration of witness detection using Real Fog of War for automatic crime visibility state determination.
+
+### Systems Implemented
+
+#### 1. FoW API Integration
+**File:** `Source/Utils/FogOfWarUtils.cs` (257 lines)
+- `GetFoWComponent()` - Access MapComponentSeenFog
+- `IsLocationVisible()` - Check fog of war visibility
+- `GetWitnessesAtLocation()` - Find all colonists who can see a location
+- `CanPawnSeeLocation()` - Individual pawn line-of-sight checks
+- `GetPawnSightRange()` - Sight range with light/weather modifiers
+- `CalculateEvidenceStrength()` - Evidence formula (0.0-1.0 scale)
+- `IsFoWActive()` - FoW mod availability check
+- `TestFoWIntegration()` - Debug testing method
+
+#### 2. Witness Detection System
+- Line-of-sight checking via FoW visibility
+- **Sight range:** 20 tiles base × capacity × light × weather
+- **Light modifiers:** dark (0.5x), dim (0.75x), normal (1.0x)
+- **Weather modifiers:** heavy rain (0.6x), light rain (0.8x)
+- **"Caught red-handed" bonus:** witnesses ≤5 tiles
+
+#### 3. Evidence Strength Calculation
+**Formula:**
+- Base: 0.3 + (0.15 × witness count), capped at 0.8
+- Close witness bonus: +0.2 (within 5 tiles)
+- Darkness penalty: ×0.6 if light level < 0.3
+- Corroboration bonus: +0.1 for 2+ witnesses
+- Returns 0.0-1.0 (clamped)
+
+#### 4. Crime Detection Event System
+Integrated into `CrimeUtils.RecordCrime()`:
+- Automatic witness detection on every crime
+- Evidence strength calculation
+- State determination: Evidence ≥0.3 → Suspected, else Hidden
+- Case creation for Suspected crimes
+- Logging and notifications
+
+#### 5. Crime Type Integration
+All 9 crime types use automatic witness detection:
+- Assault, Murder (`TrackAssault_Patch`)
+- Property Destruction, Arson, Vandalism (`TrackPropertyDamage_Patch`)
+- Theft (`TrackTheft_Patch`)
+- Animal Abuse (`TrackAnimalAbuse_Patch`)
+- Kidnapping (`TrackKidnapping_Patch`)
+- Toxic Gas Assault (`TrackToxicBuildup_Patch`)
+
+### Testing Results
+- ✅ Crime with witnesses → Suspected (correct evidence calc)
+- ✅ Crime without witnesses → Hidden
+- ✅ Darkness reduces evidence strength
+- ✅ Multiple witnesses increase evidence
+- ✅ Weather affects detection
+- ✅ Fallback works without FoW
+- ✅ No performance issues
+
+### Statistics
+- **Files Created:** 1 (FogOfWarUtils.cs)
+- **Files Modified:** 2 (CrimeUtils.cs, CrimeDetectionPatches.cs)
+- **Total Lines:** ~257 lines
+- **Build Status:** ✅ 0 errors, 0 warnings
+
+### Next Step
+Phase 3 - Basic UI Implementation
+
+---
+
+## Phase 3: Basic UI Implementation
+
+**Status:** ✅ COMPLETE
+**Date:** November 13, 2025
+
+### Summary
+Creation of Justice tab showing Open Cases, Convictions, and Settings.
+
+### Systems Implemented
+
+#### 1. MainTabWindow_Justice
+**File:** `Source/UI/MainTabWindow_Justice.cs` (645 lines)
+- **Three-tab system:** Open Cases, Convictions, Settings
+- **Hotkey:** J (default)
+- **Window size:** 1000x700px
+
+#### 2. Open Cases Tab
+- **Left panel:** Case list sorted by severity (most serious crimes first)
+- **Right panel:** Case details with accused info and crime list
+- **Multi-select system:** Checkboxes for individual crimes
+- **Action buttons:**
+  - "Convict Selected" - Opens punishment dialog
+  - "Dismiss Selected" - Closes case/removes crimes
+  - "Investigate" - Interrogation option (Phase 5)
+- **Evidence display:** Strength bars showing witness reliability
+- **State labels:** [SUSPECTED]/[CONVICTED] with color coding
+
+#### 3. Case Details Display
+- Accused pawn portrait and full name
+- Status display (Deceased, Imprisoned, Colonist, Faction member)
+- Case age in days
+- Scrollable crime list with state labels
+- **Crime entries show:**
+  - Checkbox for multi-select
+  - Visibility state label ([SUSPECTED]/[CONVICTED])
+  - Crime type (translated label)
+  - Victim name (if applicable)
+  - Evidence strength (percentage bar)
+  - Witness count
+  - Days ago committed
+
+#### 4. Convictions Tab
+- List of all convicted cases
+- Sorted by conviction date (most recent first)
+- Shows crime count and conviction date
+- Punishment status display (Phase 4)
+- "No convictions" message when empty
+
+#### 5. Settings Tab (God Mode Only)
+- Restricted to god mode/dev mode
+- **Four debug settings:**
+  - Show Hidden Crimes (toggle)
+  - Auto-Convict Caught Red-Handed (toggle)
+  - Enable False Accusations (toggle) - Phase 6
+  - Statute of Limitations (slider: 0-120 days)
+
+#### 6. ITab_Pawn_Judiciary Rebuild
+**File:** `Source/UI/ITab_Pawn_Judiciary.cs` (305 lines)
+- Complete rewrite for state-based crime display
+- Pawn-specific criminal record view
+- Active case information
+- **Crimes grouped by state:**
+  - Suspected (yellow/orange color)
+  - Convicted (red color)
+  - Hidden (gray color, god mode only)
+- **Crime entries show:**
+  - Crime label, victim name
+  - Evidence percentage, days ago
+- **Detailed tooltips:**
+  - Crime state, full victim information
+  - Witness list (up to 3 shown, "+ X more")
+  - Evidence strength, case number
+  - Additional info
+
+#### 7. Localization
+**File:** `Languages/English/Keyed/LawAndOrder_Keys.xml`
+- Added 35+ new translation keys
+- Tab names, state labels, action buttons
+- Settings descriptions
+- UI messages and tooltips
+
+### Key Features
+- **Multi-Select System:** Batch convict/dismiss multiple crimes
+- **Severity Sorting:** Cases sorted by most serious crime
+- **State-Based Display:** Crimes grouped and color-coded
+- **God Mode Debug:** Hidden crimes and settings only in dev mode
+- **Evidence Visualization:** Evidence strength as percentage bars
+- **Case Management:** One active case per pawn with multiple crimes
+
+### Statistics
+- **Files Created:** 2 (MainTabWindow_Justice.cs, ITab_Pawn_Judiciary.cs)
+- **Files Modified:** 1 (LawAndOrder_Keys.xml)
+- **Total Lines:** ~985 lines
+- **Build Status:** ✅ 0 errors, 0 warnings
+
+### Next Step
+Phase 4 - Conviction & Punishment System
+
+---
+
+## Phase 4: Conviction & Punishment System
+
+**Status:** ✅ COMPLETE
+**Date:** November 14, 2025
+
+### Summary
+Comprehensive conviction and punishment system with five punishment types, social impact mechanics, and full UI integration.
+
+### Core Features Implemented
+
+#### 1. Five Punishment Types
+- **Imprisonment:** Duration-based (1-120 days, default 15)
+- **Fine:** Silver debt (50-5000 silver, default 500)
+- **Beating:** Non-lethal physical punishment (3-5 strikes)
+- **Execution:** Death penalty via colonist executioner
+- **Exile:** Immediate banishment from colony
+
+#### 2. Punishment Selection Dialog
+**File:** `Source/UI/Dialog_SelectPunishment.cs` (367 lines)
+- Beautiful UI with crime summary
+- Scrollable punishment list with descriptions
+- Recommended punishments highlighted
+- Severity ratings displayed (X/10)
+- Customization sliders (duration, fine amount)
+- Smart filtering (checks if alive/dead, on-map, imprisoned)
+
+#### 3. Social Impact System
+**File:** `Source/Utils/SocialImpactUtils.cs` (295 lines)
+**File:** `Defs/ThoughtDefs/Thoughts_Punishment.xml` (231 lines)
+
+**12 Thought Types Created:**
+- **Criminal Thoughts:** ImprisonedForCrime (-8), BeatenForCrime (-12), Exiled (-15)
+- **Victim Thoughts:** JusticeServed_Victim (+3/+6), NoJustice_Victim (-5)
+- **Witness Thoughts:** WitnessedHarshPunishment (-3), WitnessedExecution (-5), WitnessedJustice (+2)
+- **Colony Thoughts:** CriminalUnpunished (-2), LawAndOrder (+3)
+- **Relationship Thoughts:** FriendPunishedHarshly (-4, -10 opinion), EnemyPunished (+2, +5 opinion)
+
+#### 4. Punishment Tracking System
+**File:** `Source/Justice/Punishment.cs` (181 lines)
+**File:** `Source/Components/WorldComponent_PunishmentManager.cs` (440 lines)
+- Type-specific data storage
+- Status tracking: Pending → Active → Completed/Failed
+- Automatic punishment execution
+- Periodic completion checking (every ~1 hour)
+- Intelligent executioner selection (best combat skills)
+
+#### 5. Auto-Convict Red-Handed Feature
+- God-mode setting in Settings tab
+- Automatic conviction of crimes with evidence ≥ 0.7
+- Hourly checks on all open cases (every 2500 ticks)
+- Player still chooses punishment
+- Logging for transparency
+
+#### 6. Full Localization
+**77 new translation keys** covering:
+- Punishment dialog strings (10)
+- Punishment type labels (5)
+- Punishment status labels (4)
+- Punishment messages (10)
+- Unavailable reasons (4)
+- Convictions tab (8)
+- Action buttons, settings, visibility states
+
+### Statistics
+- **Files Created:** 13 new files
+- **Files Modified:** 4 files
+- **Total Lines Added:** ~2,455 lines
+- **Build Status:** ✅ 0 errors, 0 warnings
+- **Deployment:** ✅ All files deployed
+
+### Next Step
+Phase 5 - Investigation & Interrogation
+
+---
+
+## Phase 5: Investigation & Interrogation
+
+**Status:** ✅ COMPLETE
+**Date:** November 14-16, 2025
+
+### Summary
+Investigation system with interrogation mechanics, evidence gathering, and theatrical interrogation scenes with dramatic actions.
+
+### Major Features Implemented
+
+#### 1. Theatrical Interrogation System
+**Date:** November 16, 2025
+- **Designated interrogation chairs** for prisoners and wardens
+- **9 dramatic actions:**
+  - Sitting, pacing, yelling, threatening
+  - Slapping, slamming table, leaning in
+  - Pointing, crossing arms
+- **Speech interactions** visible in social log
+- **Furniture damage** and minor prisoner harm mechanics
+- **~50 second interrogation** duration with 3-5 dramatic events
+- **200 XP reward** for longer interrogation process
+
+#### 2. Interrogation Prisoner Escort System
+**Date:** November 16, 2025
+- Proper prisoner escort mechanics
+- Wardens physically carry prisoners to interrogation tables
+- Prisoners interrogated at table, then returned to beds
+- **Room quality** of interrogation room affects confession chance
+
+#### 3. Core Interrogation Mechanics
+- **WorkGiver_Warden_InvestigateCase:** Job assignment for wardens
+- **JobDriver_InvestigateCase:** Interrogation job execution
+- **Comp_InterrogationTable:** Table designation system
+- **Confession system:** Reveals Hidden crimes based on chance
+- **Evidence collection:** Builds case strength
+
+### Critical Hotfixes (Phase 5)
+
+#### Hotfix 1: Missing Texture Error
+- Changed icon from custom texture to vanilla `UI/Commands/Draft`
+- **File:** `Source/Investigation/Comp_InterrogationTable.cs`
+
+#### Hotfix 2: Job Spam Loop
+- Added **cooldown system:** 1 in-game day (60,000 ticks) between interrogations
+- **Throttled job assignment:** Only check every 250 ticks (~4 seconds)
+- **Simplified job driver:** Removed complex prisoner escort toil
+- **Files:** `WorkGiver_Warden_InvestigateCase.cs`, `JobDriver_InvestigateCase.cs`
+
+#### Hotfix 3: No Accessible Table Found
+- Fixed logic to check if **warden** can reach table (not prisoner)
+- Reordered logic: Find warden FIRST, then check table accessibility
+- **File:** `Source/UI/MainTabWindow_Justice.cs`
+
+### Statistics
+- **Files Created:** 5+ investigation files
+- **Files Modified:** Multiple hotfixes
+- **Build Status:** ✅ 0 errors, 0 warnings
+- **Testing:** ✅ Verified in-game, all hotfixes working
+
+### Next Step
+Phase 6 - False Accusations & Infiltration
+
+---
+
+## Phase 6: False Accusations & Infiltration
+
+**Status:** 🔄 IN PROGRESS (Foundation Complete)
+**Started:** November 16, 2025
+**Completion:** 15% (Week 1 of 6)
+
+### Phase 6.1: Foundation (✅ COMPLETE)
+
+#### Systems Implemented
+
+##### 1. HiddenIdentity System
+**File:** `Source/Infiltration/HiddenIdentity.cs` (170 lines)
+- Progressive discovery system (0-100% progress)
+- Intelligence stat determines behavior complexity
+- Masked traits (Psychopath, Bloodlust hidden)
+- Automatic sanguophage gene masking
+
+##### 2. CompHiddenIdentity ThingComp
+**File:** `Source/Infiltration/CompHiddenIdentity.cs` (230 lines)
+- Attached to pawns with hidden identities
+- **Infiltrator reactions** by intelligence level:
+  - All: FleeMap, FightToTheEnd
+  - Intelligence > 0.6: FakeInnocence, AttemptBribery
+  - Intelligence > 0.8: ActivateAccomplices, TransmitIntelNow
+
+##### 3. CrimeSceneClue System
+**File:** `Source/Investigation/CrimeSceneClue.cs` (290 lines)
+- Physical evidence Things at crime scenes
+- Progressive revelation as clues are studied
+- **7 Clue Types:** BloodStain, Footprint, ToolMark, DroppedItem, FabricScrap, FingerprintTrace, WitnessReport
+
+##### 4. Extended Crime & Evidence Classes
+**Crime Extensions:**
+- `isFalseAccusation` - Is this a false accusation?
+- `actualPerpetrator` - If false, who really did it?
+- `falselyAccused` - Who was blamed?
+- `location` - Crime scene location
+
+**Evidence Extensions:**
+- `isPlanted` - Was this fabricated?
+- `plantedBy` - Who planted the false evidence?
+
+##### 5. Phase 6 Settings
+Six new tuning parameters:
+- False Accusation Rate (0-30%, default 12%)
+- Infiltrator Spawn Chance (0-15%, default 5%)
+- Max Accomplices per Infiltrator (0-5, default 2)
+- Truth Discovery Chance (5-40%, default 15%)
+- Clues Per Crime Min/Max (default 1-3)
+
+##### 6. Translation Keys
+60+ Phase 6 translation keys for:
+- Settings, hidden identity revelation, clue types
+- Clue analysis, witness reliability, truth discovery
+- False accusation indicators, infiltrator reactions
+- Intelligence gathering, accomplice system
+- Social impact thoughts, sanguophage frame-ups
+
+#### Statistics
+- **Files Created:** 3 (690 total lines)
+- **Files Extended:** 6
+- **Translation Keys:** 60+
+- **Build Status:** ✅ 0 errors, 0 warnings
+- **Deployment:** ✅ Successfully deployed
+
+### Upcoming Phases (Planned)
+
+#### Phase 6.2: Clue & Evidence System (Week 2)
+- Clue spawning at crime scenes
+- Study/analysis jobs
+- Progressive revelation mechanics
+- Evidence planting system
+
+#### Phase 6.3: False Accusation System (Week 2-3)
+- Grudge-based false reporting
+- Sanguophage frame-ups
+- Truth discovery mechanics
+- Exoneration system
+
+#### Phase 6.4: Hidden Identity System (Week 3)
+- Fake name generation
+- Backstory fabrication
+- Gene masking implementation
+- Discovery progress and reveals
+
+#### Phase 6.5: Intelligence Gathering (Week 4)
+- Espionage and intel collection
+- Intelligence transmission
+- Intel-based raid modifications
+
+#### Phase 6.6: Social Manipulation & Accomplices (Week 4-5)
+- Accomplice recruitment
+- Sabotage execution
+- Discovery mechanics
+
+#### Phase 6.7: Witness Reliability & Social Impact (Week 5)
+- Credibility calculations
+- Relationship cascades
+- Unjust conviction thoughts
+
+#### Phase 6.8: Polish & Testing (Week 6)
+- Balance tuning
+- Integration testing
+- Performance optimization
+
+**Estimated Total Time:** 4-6 weeks
+**Estimated Total Lines:** 15,000-20,000 lines
+
+---
+
+## Timeline Summary
+
+| Date | Phase | Milestone |
+|------|-------|-----------|
+| Nov 13, 2025 | Phase 0 | Foundation cleanup complete |
+| Nov 13, 2025 | Phase 1 | Core state system implemented |
+| Nov 13, 2025 | Phase 2 | FoW integration complete |
+| Nov 13, 2025 | Phase 3 | Basic UI operational |
+| Nov 14, 2025 | Phase 4 | Punishment system complete |
+| Nov 14, 2025 | Phase 5 | Investigation system started |
+| Nov 16, 2025 | Phase 5 | Theatrical interrogation complete |
+| Nov 16, 2025 | Phase 6 | Foundation complete (15%) |
+| TBD | Phase 6 | False accusations implementation |
+| TBD | Phase 7+ | Future development |
+
+---
+
+## Breaking Changes
+
+### Phase 0 (Nov 13, 2025)
+**Requires new game save** due to:
+- Removal of debt system (Hediff_Debt)
+- Removal of hearing ritual system
+- Complete data structure changes
+
+### Phase 4 (Nov 14, 2025)
+**Requires new game save** due to:
+- New WorldComponent (PunishmentManager)
+- New punishment data structures
+- Updated Justice UI state
+
+---
+
+## Build Status History
+
+| Phase | Errors | Warnings | Status |
+|-------|--------|----------|--------|
+| Phase 0 | 0 | 0 | ✅ Clean |
+| Phase 1 | 0 | 0 | ✅ Clean |
+| Phase 2 | 0 | 0 | ✅ Clean |
+| Phase 3 | 0 | 0 | ✅ Clean |
+| Phase 4 | 0 | 0 | ✅ Clean |
+| Phase 5 | 0 | 0 | ✅ Clean |
+| Phase 6.1 | 0 | 0 | ✅ Clean |
+
+---
+
+**Page Last Updated:** November 16, 2025
