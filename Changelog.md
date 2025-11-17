@@ -11,7 +11,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Phase 0: Foundation (Current Development)
 
-#### Added
+#### Added - 2025-11-17
+- **Debug Actions Suite** - Comprehensive testing tools
+  - 30+ debug actions in 7 categories (Crime, Cases, Punishment, Investigation, Evidence, Infiltration, Testing)
+  - Quick scenario creation with "Create Full Test Scenario"
+  - Evidence and clue spawning for testing
+  - Punishment application without full workflow
+  - Statistics logging and case management tools
+  - Source/Debug/DebugActions_LawAndOrder.cs (560 lines)
+  - Full documentation in Testing-Guide.md
+
+#### Added - Previous
 - Three-state crime visibility system (Hidden, Suspected, Convicted)
 - Fog of War integration for witness detection
 - Evidence strength calculation system

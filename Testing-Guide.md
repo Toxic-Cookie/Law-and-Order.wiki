@@ -765,13 +765,273 @@ Options → Enable Development Mode → Restart
 - `Ctrl+Shift+D` - Debug settings
 - Performance profiler
 
-**Custom Debug Actions:**
+### Law & Order Debug Actions
 
-```csharp
-[DebugAction("Law and Order", "Record test crime", ...)]
-[DebugAction("Law and Order", "Print crime record", ...)]
-[DebugAction("Law and Order", "Force confession", ...)]
-[DebugAction("Law and Order", "Print case list", ...)]
+**Location:** Source/Debug/DebugActions_LawAndOrder.cs
+
+Law & Order provides 30+ debug actions organized into 7 categories for comprehensive testing of all implemented systems (Phases 0-6).
+
+#### 13.1 Crime Generation (Phase 1 & 2)
+
+**Category:** Law & Order - Crime
+
+| Action | Type | Description |
+|--------|------|-------------|
+| **Create Hidden Crime (Theft)** | ToolMapForPawns | Creates a theft crime with no witnesses (stays Hidden) |
+| **Create Assault (close witness)** | ToolMapForPawns | Creates assault that gets witnessed nearby (becomes Suspected) |
+| **Create Murder** | ToolMapForPawns | Creates a murder crime with automatic witness detection |
+| **Create Random Crime** | ToolMapForPawns | Randomly generates any of the 9 crime types |
+| **Add Multiple Crimes (5)** | ToolMapForPawns | Quickly adds 5 different crimes to test multi-crime cases |
+
+**Usage Example:**
+```
+1. Enable Dev Mode
+2. Press T → "Law & Order - Crime"
+3. Select "Create Hidden Crime (Theft)"
+4. Click on a pawn
+5. Check Justice tab - crime should be Hidden
+```
+
+**Testing Scenarios:**
+- Create Hidden crime → Should NOT appear in Open Cases
+- Create Assault with witness → Should appear as Suspected
+- Add Multiple Crimes → Should create single case with 5 crimes
+
+#### 13.2 Case Management (Phase 3)
+
+**Category:** Law & Order - Cases
+
+| Action | Type | Description |
+|--------|------|-------------|
+| **Open Justice Tab** | Action | Quick access to Justice UI |
+| **Log All Active Cases** | Action | Prints all cases to console for debugging |
+
+**Console Output Example:**
+```
+=== LAW AND ORDER CASE SUMMARY ===
+Open Cases: 3
+  - Case #1: Erin (2 crimes)
+  - Case #2: Josh (4 crimes)
+  - Case #3: Maria (1 crimes)
+Convicted Cases: 1
+  - Case #4: Tony (3 crimes)
+Dismissed Cases: 0
+```
+
+#### 13.3 Punishment System (Phase 4)
+
+**Category:** Law & Order - Punishment
+
+| Action | Type | Description |
+|--------|------|-------------|
+| **Apply Imprisonment (15 days)** | ToolMapForPawns | Immediately assign 15-day imprisonment |
+| **Apply Beating** | ToolMapForPawns | Immediately assign beating punishment |
+| **Apply Execution** | ToolMapForPawns | Immediately assign execution |
+| **Apply Exile** | ToolMapForPawns | Immediately assign exile |
+
+**Testing Workflow:**
+```
+1. Create crimes for a pawn
+2. Use "Apply Imprisonment (15 days)"
+3. Check WorldComponent_PunishmentManager
+4. Verify pawn gets imprisoned
+5. Use speed 4, wait 15 days
+6. Verify release after 15 days
+```
+
+**Verification:**
+- Check pawn is actually imprisoned
+- Check thoughts applied (ImprisonedForCrime)
+- Check punishment status in Justice tab
+- Check release occurs at correct time
+
+#### 13.4 Investigation System (Phase 5)
+
+**Category:** Law & Order - Investigation
+
+| Action | Type | Description |
+|--------|------|-------------|
+| **Spawn Interrogation Table** | ToolMap | Places an interrogation table at clicked location |
+| **Spawn Interrogation Chair** | ToolMap | Places an interrogation chair at clicked location |
+
+**Setup Example:**
+```
+1. Build a room (5x5 minimum)
+2. Use "Spawn Interrogation Table" in center
+3. Use "Spawn Interrogation Chair" x2 on sides
+4. Designate table for interrogation
+5. Assign prisoner with crimes
+6. Warden will interrogate automatically
+```
+
+#### 13.5 Evidence System (Phase 6.2)
+
+**Category:** Law & Order - Evidence
+
+| Action | Type | Description |
+|--------|------|-------------|
+| **Spawn Blood Clue** | ToolMap | Places a blood stain clue |
+| **Spawn Footprint Clue** | ToolMap | Places footprint evidence |
+| **Spawn Tool Mark Clue** | ToolMap | Places tool mark evidence |
+| **Spawn Random Clue** | ToolMap | Spawns random clue type (Blood/Footprint/ToolMark/DroppedItem/FabricScrap/Fingerprint) |
+| **Spawn Crime Scene (w/ clues)** | ToolMap | Creates full crime scene with 2-3 random clues |
+
+**Testing Evidence Workflow:**
+```
+1. Use "Spawn Crime Scene (w/ clues)" in open area
+2. Clues spawn with links to random perpetrator
+3. Assign colonist with Research priority
+4. Colonist analyzes clues (Study work)
+5. Check study progress bar
+6. At 25%, 50%, 100% - revelations occur
+7. Evidence points to linked perpetrator
+```
+
+**Clue Properties:**
+- Each clue has `clueQuality` (0.5-1.0)
+- Clues linked to specific perpetrator
+- Study progress from 0% → 100%
+- Progressive revelation at milestones
+- Clues decay after 10 days
+
+#### 13.6 Infiltration System (Phase 6.4)
+
+**Category:** Law & Order - Infiltration
+
+| Action | Type | Description |
+|--------|------|-------------|
+| **Add Hidden Identity** | ToolMapForPawns | Instructions for adding CompHiddenIdentity |
+| **Reveal Identity (25%)** | ToolMapForPawns | Add 25% discovery progress to infiltrator |
+| **Reveal Identity (100%)** | ToolMapForPawns | Fully reveal infiltrator's true identity |
+
+**Testing Infiltrator System:**
+```
+1. Pawn needs CompHiddenIdentity (added via XML def)
+2. Use "Reveal Identity (25%)" multiple times
+3. Watch discovery progress increase
+4. At 100%, dramatic reveal occurs
+5. Infiltrator chooses reaction based on intelligence:
+   - Low intel: FleeMap, FightToTheEnd
+   - Med intel: FakeInnocence, AttemptBribery
+   - High intel: ActivateAccomplices, TransmitIntelNow
+```
+
+**Note:** CompHiddenIdentity must be added to pawn's ThingDef, cannot be added at runtime.
+
+#### 13.7 Comprehensive Testing (Phase 0-6)
+
+**Category:** Law & Order - Testing
+
+| Action | Type | Description |
+|--------|------|-------------|
+| **Create Full Test Scenario** | Action | Spawns criminal with 4 crimes + crime scene with clues |
+| **Clear All Crimes & Cases** | Action | Resets all crime data for fresh testing |
+| **Log Crime Statistics** | Action | Prints detailed statistics to console |
+
+**Full Test Scenario Contents:**
+```
+Creates:
+- 1 Criminal pawn with 4 crimes:
+  - Theft (Hidden)
+  - Assault (Suspected)
+  - Property Destruction (Suspected)
+  - Vandalism (Suspected)
+- Crime scene near criminal with 3 clues:
+  - Blood stain
+  - Footprint
+  - Fabric scrap
+- Automatically opens Justice tab
+```
+
+**Crime Statistics Output:**
+```
+=== LAW AND ORDER STATISTICS ===
+Total Crimes: 47
+  - Hidden: 12
+  - Suspected: 28
+  - Convicted: 7
+Open Cases: 15
+Convicted Cases: 3
+Dismissed Cases: 1
+Crime Scene Clues: 8
+```
+
+### 13.8 Debug Actions Quick Reference
+
+**Quick Testing Workflow:**
+
+```mermaid
+graph TD
+    A[Enable Dev Mode] --> B[Create Full Test Scenario]
+    B --> C[Open Justice Tab]
+    C --> D[Review Cases]
+    D --> E{Test What?}
+    E -->|Crimes| F[Add Multiple Crimes]
+    E -->|Evidence| G[Spawn Crime Scene]
+    E -->|Punishment| H[Apply Punishment]
+    E -->|Investigation| I[Spawn Interrogation]
+    F --> J[Log Statistics]
+    G --> J
+    H --> J
+    I --> J
+    J --> K[Clear All Crimes]
+    K --> A
+```
+
+**Common Testing Sequences:**
+
+**Test Crime Detection:**
+```
+1. Create Hidden Crime
+2. Check not in UI
+3. Create Assault (witness)
+4. Check appears in Open Cases
+5. Log Statistics
+```
+
+**Test Case Management:**
+```
+1. Add Multiple Crimes (5)
+2. Open Justice Tab
+3. Verify single case, 5 crimes
+4. Log All Active Cases
+```
+
+**Test Punishment Flow:**
+```
+1. Create Full Test Scenario
+2. Select crimes in Justice tab
+3. Click Convict
+4. Apply Imprisonment
+5. Verify execution
+```
+
+**Test Evidence:**
+```
+1. Spawn Crime Scene
+2. Assign researcher
+3. Watch clue analysis
+4. Check revelations
+5. Verify suspect linked
+```
+
+**Test Investigation:**
+```
+1. Spawn Interrogation Table
+2. Spawn Interrogation Chairs
+3. Imprison suspect
+4. Wait for interrogation
+5. Check confession reveals crimes
+```
+
+### 13.9 Console Commands
+
+**Access Console:** Press `` ` `` (backtick) in Dev Mode
+
+**Useful Commands:**
+```
+// No custom console commands yet
+// Use Debug Actions instead (press T)
 ```
 
 ### Log Analysis

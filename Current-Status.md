@@ -292,6 +292,31 @@ Law and Order is in active development with core crime detection, witness mechan
 
 ## Recent Features (November 2025)
 
+### Debug Actions Suite (November 17, 2025)
+✅ **COMPLETE** - Comprehensive testing tools for all implemented phases:
+
+**File:** Source/Debug/DebugActions_LawAndOrder.cs (560 lines)
+
+**30+ Debug Actions in 7 Categories:**
+1. **Crime Generation** (5 actions) - Create crimes quickly for testing
+2. **Case Management** (2 actions) - Open UI and log cases
+3. **Punishment** (4 actions) - Apply punishments instantly
+4. **Investigation** (2 actions) - Spawn interrogation furniture
+5. **Evidence** (5 actions) - Spawn clues and crime scenes
+6. **Infiltration** (3 actions) - Test hidden identity system
+7. **Testing** (3 actions) - Full scenarios and statistics
+
+**Key Features:**
+- Quick scenario creation with "Create Full Test Scenario"
+- Evidence spawning without elaborate setup
+- Punishment testing without conviction workflow
+- Statistics logging for verification
+- All phases covered (0-6)
+
+**Usage:** Press `T` in dev mode → "Law & Order" categories
+
+See [Testing-Guide.md#testing-tools](Testing-Guide#13-testing-tools) for complete documentation.
+
 ### Crime Detection Expansion (November 9, 2025)
 ✅ **Complete** - All 9 crime types automatically detected:
 
