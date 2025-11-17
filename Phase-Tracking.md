@@ -23,7 +23,7 @@ This page tracks the implementation status of all major development phases for t
 | **Phase 3** | Basic UI Implementation | ✅ Complete | 100% | Nov 13, 2025 | Nov 13, 2025 |
 | **Phase 4** | Conviction & Punishment | ✅ Complete | 100% | Nov 14, 2025 | Nov 14, 2025 |
 | **Phase 5** | Investigation & Interrogation | ✅ Complete | 100% | Nov 14, 2025 | Nov 16, 2025 |
-| **Phase 6** | False Accusations & Infiltration | 🔄 In Progress | 35% | Nov 16, 2025 | TBD |
+| **Phase 6** | False Accusations & Infiltration | 🔄 In Progress | 65% | Nov 16, 2025 | TBD |
 | **Phase 7+** | Future Development | ⏳ Planned | 0% | TBD | TBD |
 
 ---
@@ -654,13 +654,108 @@ Six new tuning parameters:
 - **Automatic Systems:** Periodic generation and truth discovery checks
 - **Social Drama:** 8 new thoughts create complex emotional narratives
 
+### Phase 6.4: Hidden Identity System (✅ COMPLETE)
+**Date Completed:** November 17, 2025
+
+#### Systems Implemented
+
+##### 1. Backstory Fabrication System (✅ COMPLETE)
+**File:** `Source/Infiltration/BackstoryFabricator.cs` (198 lines)
+- **Believable cover stories** matched to pawn skills:
+  - Refugee stories (5 templates)
+  - Trader stories (5 templates)
+  - Colonist stories (5 templates)
+  - Military stories (5 templates)
+  - Technical stories (5 templates)
+- **20 colony name variations** for backstory generation
+- **Skill-based template selection** - cover story matches pawn's capabilities
+- **Fake name generation** using RimWorld's built-in name generator
+
+##### 2. Behavioral Clue Detection System (✅ COMPLETE)
+**File:** `Source/Infiltration/BehavioralClueDetector.cs** (248 lines)
+- **Four behavioral pattern types:**
+  - Night Activity Pattern (70%+ night work = 5-10% discovery)
+  - Food Avoidance Pattern (sanguophages never eating = 10-15% discovery)
+  - Social Avoidance Pattern (very few interactions = 5-8% discovery)
+  - No Relationships Pattern (30+ days, 0 bonds = 8-12% discovery)
+- **Minimum observation period:** 5-10 days before patterns detected
+- **Periodic checks:** Once per in-game day via WorldComponent
+- **Tracking system:** Monitors days observed, activity counts, relationship formation
+- **Discovery progress:** Clues incrementally reveal hidden identity
+
+##### 3. Gene Masking UI Integration (✅ COMPLETE)
+**File:** `Source/Infiltration/HiddenIdentityPatches.cs` (149 lines)
+- **7 Harmony patches** to hide infiltrator identity:
+  1. Hide sanguophage gene from inspection (Pawn_GeneTracker patch)
+  2. Show fake name in pawn labels (Pawn.Label, Pawn.LabelShort)
+  3. Show fake backstory in Bio tab (Pawn_StoryTracker.FullBackstoryText)
+  4. Hide hostile faction affiliation (Pawn.Faction)
+- **Automatic masking** until identity revealed
+- **Seamless integration** with RimWorld's vanilla UI
+
+##### 4. Infiltrator Reaction System (✅ COMPLETE)
+**File:** `Source/Infiltration/InfiltratorReactionHandler.cs** (300 lines)
+- **6 Reaction types** implemented:
+  1. **FleeMap** - Sprint to map edge and exit (always available)
+  2. **FightToTheEnd** - Go berserk, fight until death (always available)
+  3. **FakeInnocence** - Claim misunderstanding, convince colonists (Intelligence > 0.6)
+  4. **AttemptBribery** - Offer intelligence for freedom (Intelligence > 0.6)
+  5. **ActivateAccomplices** - Trigger sabotage immediately (Intelligence > 0.8, Phase 6.6 stub)
+  6. **TransmitIntelNow** - Emergency intel transmission (Intelligence > 0.8, Phase 6.5 stub)
+- **Weighted reaction selection** based on intelligence stat
+- **Social skill checks** for FakeInnocence success
+- **Dramatic messages** for all reactions
+
+##### 5. WorldComponent Integration (✅ COMPLETE)
+**File:** `Source/Components/WorldComponent_JusticeManager.cs` (modified)
+- **Periodic behavioral checks:** Once per day
+- **CheckBehavioralClues()** method added
+- **Checks all player home maps** for infiltrators
+
+##### 6. CompHiddenIdentity Updates (✅ COMPLETE)
+**File:** `Source/Infiltration/CompHiddenIdentity.cs` (modified)
+- **Integrated BackstoryFabricator** for fake names and backstories
+- **Integrated InfiltratorReactionHandler** for reveal reactions
+- **Automatic identity generation** on pawn spawn
+
+##### 7. Translation System (✅ COMPLETE)
+**File:** `Languages/English/Keyed/LawAndOrder_Keys.xml`
+**35+ New Translation Keys:**
+- Infiltrator revelation letters (2 keys)
+- Infiltrator reactions (6 keys)
+- Bribery attempt (2 keys)
+- Behavioral clues (4 keys)
+- Discovery progress labels (4 keys)
+- Hidden identity indicators (2 keys)
+
+#### Statistics
+- **Files Created:** 3 (746 total lines)
+  - BackstoryFabricator.cs (198 lines)
+  - BehavioralClueDetector.cs (248 lines)
+  - InfiltratorReactionHandler.cs (300 lines)
+- **Files Modified:** 3
+  - CompHiddenIdentity.cs (backstory integration)
+  - WorldComponent_JusticeManager.cs (periodic checks)
+  - LawAndOrder_Keys.xml (35+ translation keys)
+- **Harmony Patches Created:** 1 file (HiddenIdentityPatches.cs, 149 lines)
+- **Build Status:** ✅ 0 errors, 0 warnings
+- **Deployment:** ✅ All files compiled successfully
+
+#### Key Features
+- **Believable Cover Stories:** 25 templates matched to pawn skills
+- **4 Behavioral Detection Patterns:** Night activity, food avoidance, antisocial, no relationships
+- **Progressive Discovery:** Clues accumulate over 5-30+ days
+- **Gene & Faction Masking:** Sanguophages and hostile affiliations hidden
+- **6 Intelligence-Based Reactions:** Smarter infiltrators have more options
+- **Fake Names & Backstories:** Displayed until identity revealed at 100% progress
+- **Automatic Periodic Checks:** WorldComponent runs daily behavioral analysis
+
 ### Upcoming Phases (Planned)
 
-#### Phase 6.4: Hidden Identity System (Week 3)
-- Fake name generation
-- Backstory fabrication
-- Gene masking implementation
-- Discovery progress and reveals
+#### Phase 6.5: Intelligence Gathering (Week 4)
+- Espionage and intel collection
+- Intelligence transmission
+- Intel-based raid modifications
 
 #### Phase 6.5: Intelligence Gathering (Week 4)
 - Espionage and intel collection
@@ -701,7 +796,8 @@ Six new tuning parameters:
 | Nov 16, 2025 | Phase 6.1 | Foundation complete |
 | Nov 16, 2025 | Phase 6.2 | Clue & Evidence system complete |
 | Nov 16, 2025 | Phase 6.3 | False Accusation system complete |
-| TBD | Phase 6.4+ | Hidden identities & beyond |
+| Nov 17, 2025 | Phase 6.4 | Hidden Identity system complete |
+| TBD | Phase 6.5+ | Intelligence gathering & beyond |
 | TBD | Phase 7+ | Future development |
 
 ---
@@ -735,7 +831,8 @@ Six new tuning parameters:
 | Phase 6.1 | 0 | 0 | ✅ Clean |
 | Phase 6.2 | 0 | 0 | ✅ Clean |
 | Phase 6.3 | 0 | 0 | ✅ Clean |
+| Phase 6.4 | 0 | 0 | ✅ Clean |
 
 ---
 
-**Page Last Updated:** November 16, 2025 (Phase 6.3 complete)
+**Page Last Updated:** November 17, 2025 (Phase 6.4 complete)
