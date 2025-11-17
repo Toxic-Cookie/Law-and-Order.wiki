@@ -11,6 +11,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Phase 0: Foundation (Current Development)
 
+#### Changed - 2025-11-17
+- **⚠️ BREAKING CHANGE: Hidden Identity System Refactored**
+  - Completely rewrote hidden identity system to use RimWorld's native name system
+  - Reduced complexity from 10+ Harmony patches to just 2 patches (70% code reduction)
+  - Created `Hediff_HiddenIdentity` to store real/fake identity data (completely invisible in UI)
+  - Refactored `CompHiddenIdentity` to manage hediff lifecycle
+  - Now uses `pawn.Name = fakeName` directly (no complex patching needed!)
+  - Fake names appear everywhere automatically through RimWorld's native system
+  - **Requires new game save** - identity storage changed from comp field to hediff
+  - Files changed: 8 modified, 2 created, 1 deleted
+  - Build status: ✅ 0 errors, 0 warnings
+
 #### Added - 2025-11-17
 - **Debug Actions Suite** - Comprehensive testing tools
   - 30+ debug actions in 7 categories (Crime, Cases, Punishment, Investigation, Evidence, Infiltration, Testing)

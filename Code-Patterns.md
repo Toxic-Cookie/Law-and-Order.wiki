@@ -1,6 +1,6 @@
 # Law and Order - Code Patterns and Best Practices
 
-**Last Updated:** 2025-11-16
+**Last Updated:** 2025-11-17
 **Purpose:** Common patterns, best practices, and quick reference for developers
 
 ---
@@ -746,6 +746,153 @@ public List<Crime> GetAllCrimes()
     return lazyLoadedCrimes;
 }
 ```
+
+---
+
+## Pattern 14: Hiding Hediffs from UI
+
+### The Visible Property
+
+RimWorld's health UI only shows hediffs where `Visible` returns `true`. To completely hide a hediff from all UI displays, override the `Visible` property.
+
+**Reference**: See `InfantIllness` hediff in Biotech DLC, or `Hediff_HiddenIdentity` in Law & Order.
+
+### Implementation Pattern
+
+```csharp
+using Verse;
+using RimWorld;
+
+/// <summary>
+/// Hediff that stores data but is completely invisible to the player
+/// </summary>
+public class Hediff_MyHiddenData : HediffWithComps
+{
+    // Your data fields
+    public string secretData;
+    public int hiddenValue;
+
+    /// <summary>
+    /// Hide this hediff from all UI displays
+    /// Override returns false - hediff will never appear in health tab, tooltips, or any UI
+    /// </summary>
+    public override bool Visible => false;
+
+    public override void ExposeData()
+    {
+        base.ExposeData();
+        Scribe_Values.Look(ref secretData, "secretData");
+        Scribe_Values.Look(ref hiddenValue, "hiddenValue", 0);
+    }
+}
+```
+
+### XML Definition
+
+```xml
+<HediffDef>
+  <defName>MyMod_HiddenData</defName>
+  <hediffClass>MyMod.Hediff_MyHiddenData</hediffClass>
+  <label>hidden data</label>
+  <description>This hediff stores data invisibly.</description>
+
+  <!-- These properties DON'T actually hide the hediff - only Visible property works! -->
+  <!-- But they're good practice to include for data-only hediffs -->
+  <isBad>false</isBad>
+  <everCurableByItem>false</everCurableByItem>
+  <makesSickThought>false</makesSickThought>
+  <chronic>true</chronic>
+
+  <initialSeverity>1</initialSeverity>
+  <maxSeverity>1</maxSeverity>
+</HediffDef>
+```
+
+### Usage Example
+
+```csharp
+// Add hidden hediff to pawn
+var hediff = (Hediff_MyHiddenData)HediffMaker.MakeHediff(
+    MyDefOf.MyMod_HiddenData,
+    pawn
+);
+hediff.secretData = "Important secret";
+hediff.hiddenValue = 42;
+pawn.health.AddHediff(hediff);
+
+// Retrieve hidden hediff
+var hiddenData = pawn.health.hediffSet.GetFirstHediffOfDef(MyDefOf.MyMod_HiddenData)
+    as Hediff_MyHiddenData;
+if (hiddenData != null)
+{
+    Log.Message($"Secret: {hiddenData.secretData}");
+}
+```
+
+### Real-World Example: Hidden Identity System
+
+The Law & Order mod uses this pattern for `Hediff_HiddenIdentity`:
+
+```csharp
+public class Hediff_HiddenIdentity : HediffWithComps
+{
+    // Real identity (what we're hiding)
+    public Name realName;
+    public BackstoryDef realBackstoryChildhood;
+    public Faction realFaction;
+
+    // Fake identity (currently active)
+    public Name fakeName;
+    public string fakeBackstory;
+
+    // Discovery tracking
+    public bool identityRevealed;
+    public float discoveryProgress; // 0-100%
+
+    /// <summary>
+    /// Hide this hediff from all UI displays
+    /// </summary>
+    public override bool Visible => false;
+
+    // ... ExposeData implementation ...
+}
+```
+
+This allows the mod to:
+1. Store real/fake identity data on the pawn
+2. Keep it completely invisible in the health tab
+3. Use `pawn.Name = fakeName` for name concealment (no patching needed!)
+4. Restore `pawn.Name = realName` when identity is revealed
+
+### Why This Works
+
+```csharp
+// From RimWorld's HealthCardUtility.cs
+private static IEnumerable<Hediff> VisibleHediffs(Pawn pawn, bool showBloodLoss)
+{
+    return from d in pawn.health.hediffSet.hediffs
+           where !(d is Hediff_MissingPart) &&
+                 d.Visible &&  // <-- This is the key check!
+                 (showBloodLoss || d.def != HediffDefOf.BloodLoss)
+           select d;
+}
+```
+
+Only hediffs with `Visible == true` are displayed in the health UI. Overriding to return `false` makes the hediff completely invisible.
+
+### Common Use Cases
+
+1. **Data Storage**: Store game state on pawns without cluttering health tab
+2. **Hidden Status Effects**: Track conditions player shouldn't know about
+3. **Infiltration Systems**: Store spy/infiltrator data secretly
+4. **Meta-Information**: Track statistics, timestamps, or other metadata
+
+### Important Notes
+
+- ❌ **Don't confuse with HediffDef properties**: `everCurableByItem`, `makesSickThought`, `chronic` etc. do NOT hide hediffs
+- ✅ **Override Visible property**: This is the ONLY way to truly hide a hediff from UI
+- ⚠️ **Still appears in dev mode inspect**: Hidden hediffs are visible in debug inspector
+- 💾 **Save compatibility**: Works perfectly with save/load system
 
 ---
 

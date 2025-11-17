@@ -1,6 +1,6 @@
 # Current Status
 
-**Last Updated**: November 16, 2025
+**Last Updated**: November 17, 2025
 **Current Branch**: phase-0-foundation
 **RimWorld Version**: 1.6.4628
 **Latest Build**: Phase 6.3 Complete
@@ -254,11 +254,15 @@ Law and Order is in active development with core crime detection, witness mechan
    - Crime-to-clue linking system
    - MapComponent_EvidenceManager for tracking
 
-2. **Hidden Identity System** (BASIC/PARTIAL)
-   - CompHiddenIdentity component structure
-   - HiddenIdentity class with progressive discovery
-   - Basic infiltrator detection framework
+2. **Hidden Identity System** (COMPLETE)
+   - Hediff_HiddenIdentity for storing real/fake identity data
+   - CompHiddenIdentity manages hediff and name swapping
+   - Uses RimWorld's native `pawn.Name` system (no complex patching!)
+   - Progressive discovery tracking (0-100%)
+   - Only 2 Harmony patches needed (gene display + backstory)
+   - Intelligence-based infiltrator behavior
    - Settings for false accusation rate, spawn chance
+   - **Breaking Change**: Simplified from 10+ patches to 2 patches
 
 **🚧 In Progress Systems**:
 
@@ -291,6 +295,42 @@ Law and Order is in active development with core crime detection, witness mechan
 ---
 
 ## Recent Features (November 2025)
+
+### Hidden Identity Refactoring (November 17, 2025)
+✅ **COMPLETE** - Major refactoring to use RimWorld's native name system:
+
+**What Changed:**
+- **Before**: 10+ Harmony patches on name methods (LabelShort, LabelNoCount, NameShortColored, etc.)
+- **After**: Just 2 Harmony patches (gene display + backstory display)
+- **70% code reduction** in HiddenIdentityPatches.cs (~350 lines → ~100 lines)
+
+**New Implementation:**
+1. **Hediff_HiddenIdentity** (C:\Users\Giovanni\source\repos\Law and Order\Law and Order\Source\Infiltration\Hediff_HiddenIdentity.cs:16)
+   - Stores real name, backstory, faction, and other identity data
+   - Completely invisible in UI (`Visible` property returns false)
+   - Acts as data container for identity swapping
+
+2. **CompHiddenIdentity** - Manages the hediff lifecycle
+   - `InitializeHiddenIdentity()`: Creates hediff, swaps `pawn.Name` to fake name
+   - `RevealIdentity()`: Restores `pawn.Name` to real name
+   - No complex patching needed!
+
+3. **RimWorld Native Name System**:
+   - Simply sets `pawn.Name = fakeName` (like god mode rename)
+   - Fake name appears everywhere automatically
+   - When revealed: `pawn.Name = realName`
+
+**Files Modified:**
+- Created: Hediff_HiddenIdentity.cs, Hediff_HiddenIdentity.xml
+- Refactored: CompHiddenIdentity.cs, HiddenIdentityPatches.cs
+- Updated: BehavioralClueDetector.cs, CrimeSceneClue.cs, EvidencePlanter.cs, DebugActions_LawAndOrder.cs
+- Deleted: HiddenIdentity.cs (replaced by hediff)
+
+**Breaking Change**: Requires new game save (identity storage changed from comp field to hediff)
+
+**Build Status**: ✅ 0 Errors, 0 Warnings
+
+**Pattern**: This demonstrates the proper way to hide hediffs - override `Visible` property to return `false` (see [Code-Patterns.md#hiding-hediffs](Code-Patterns#hiding-hediffs))
 
 ### Debug Actions Suite (November 17, 2025)
 ✅ **COMPLETE** - Comprehensive testing tools for all implemented phases:
