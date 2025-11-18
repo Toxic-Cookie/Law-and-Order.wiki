@@ -8,8 +8,8 @@ This page tracks the implementation status of all major development phases for t
 
 ## Current Status
 
-**Active Phase:** Phase 6 - False Accusations & Infiltration (Phases 6.1-6.6 Complete)
-**Overall Progress:** Phase 0-5 Complete, Phase 6.1-6.6 Complete (85%)
+**Active Phase:** Phase 6 - False Accusations & Infiltration (Phases 6.1-6.7 Complete)
+**Overall Progress:** Phase 0-5 Complete, Phase 6.1-6.7 Complete (90%)
 
 ---
 
@@ -23,7 +23,7 @@ This page tracks the implementation status of all major development phases for t
 | **Phase 3** | Basic UI Implementation | ✅ Complete | 100% | Nov 13, 2025 | Nov 13, 2025 |
 | **Phase 4** | Conviction & Punishment | ✅ Complete | 100% | Nov 14, 2025 | Nov 14, 2025 |
 | **Phase 5** | Investigation & Interrogation | ✅ Complete | 100% | Nov 14, 2025 | Nov 16, 2025 |
-| **Phase 6** | False Accusations & Infiltration | 🔄 In Progress | 85% | Nov 16, 2025 | TBD |
+| **Phase 6** | False Accusations & Infiltration | 🔄 In Progress | 90% | Nov 16, 2025 | TBD |
 | **Phase 7+** | Future Development | ⏳ Planned | 0% | TBD | TBD |
 
 ---
@@ -959,12 +959,115 @@ Six new tuning parameters:
 - **Social Drama:** 7 new thoughts create complex emotional narratives
 - **Configurable:** Max accomplices setting (0-5, default 2)
 
-### Upcoming Phases (Planned)
+### Phase 6.7: Witness Reliability & Social Impact (✅ COMPLETE)
+**Date Completed:** November 17, 2025
 
-#### Phase 6.7: Witness Reliability & Social Impact (Week 5)
-- Credibility calculations
-- Relationship cascades
-- Unjust conviction thoughts
+#### Systems Implemented
+
+##### 1. Witness Reliability Calculation System (✅ COMPLETE)
+**Files:**
+- `Source/Investigation/WitnessReliability.cs` (153 lines)
+- `Source/Investigation/WitnessReliabilityUtils.cs` (320 lines)
+
+**Reliability Factors:**
+- **Distance Factor:** Closer witnesses (≤3 tiles) = perfect observation, linear falloff to 20 tiles
+- **Lighting Factor:** Dark (<30% light) = ×0.6 penalty, dim (30-60% light) = ×0.75 penalty
+- **Sight Capacity Factor:** Accounts for cataracts, blindness, old age
+- **Relationship Bias Factor:** Both friends and enemies are less reliable due to bias!
+  - Friends (opinion ≥20): ×0.8 penalty
+  - Enemies (opinion ≤-20): ×0.7 penalty
+- **Intelligence Factor:** Intellectual skill affects observation quality (0.7-1.0 range)
+
+**Reliability Categories:**
+- **0.8+:** Highly Reliable (green)
+- **0.6-0.8:** Reliable (yellow-green)
+- **0.4-0.6:** Questionable (yellow)
+- **0.2-0.4:** Unreliable (orange)
+- **< 0.2:** Very Unreliable (red)
+
+##### 2. Crime Class Extensions (✅ COMPLETE)
+**Updated:** `Source/Hediffs/Hediff_Crimes.cs`
+- Added `witnessReliabilities` list to store per-witness reliability data
+- Added `TransitionToSuspectedWithReliability()` method that calculates and stores witness reliabilities
+- Automatic evidence strength adjustment based on average witness reliability
+- Full save/load support via ExposeData
+
+##### 3. Social Impact Manager (✅ COMPLETE)
+**File:** `Source/Justice/SocialImpactManager.cs` (280 lines)
+
+**Cascading Relationship Effects:**
+- `OnCrimeWitnessed()` - Applied when crime is witnessed
+  - Victim hates criminal (-40 opinion, 60 days)
+  - Witnesses hate criminal (-25 opinion, 45 days)
+  - Friends of victim hate criminal (-30 opinion, 50 days)
+- `OnPawnConvicted()` - Applied when someone is convicted
+  - Just conviction: No penalty
+  - Unjust conviction: Colony-wide mood penalty (-8 mood, 30 days)
+- `OnInnocentExecuted()` - Most devastating social event
+  - Colony-wide mood penalty (-15 mood, 60 days)
+  - All colonists hate real criminal if known (-50 opinion, 60 days)
+- `OnTruthRevealed()` - When false accusation discovered
+  - Colony sympathizes with innocent (+20 opinion, 40 days)
+  - False accusation revelation thought (-4 mood, 20 days)
+  - Justice restored thought (+5 mood, 15 days)
+  - Hatred toward real criminal if known (-50 opinion, 60 days)
+
+##### 4. Social Impact Thought Defs (✅ COMPLETE)
+**File:** `Defs/ThoughtDefs/Thoughts_SocialImpact.xml` (100 lines)
+
+**9 New Thought Defs:**
+- **VictimOfCrime:** -40 opinion for 60 days (victim → criminal)
+- **WitnessedCrime:** -25 opinion for 45 days (witness → criminal)
+- **FriendVictimized:** -30 opinion for 50 days (friend of victim → criminal)
+- **FriendAccused:** -15 opinion for 40 days (friend of accused → accuser)
+- **UnjustConviction:** -8 mood for 30 days (colony-wide)
+- **InnocentlyAccused:** +20 opinion for 40 days (sympathy for innocent)
+- **ExecutedInnocent:** -15 mood for 60 days (devastating colony-wide)
+- **FramedInnocent:** -50 opinion for 60 days (hatred toward framer)
+- **WitnessedFalseAccusation:** -4 mood for 20 days (uncertainty)
+
+**Note:** `LawAndOrder_JusticeRestored` thought already exists from Phase 6.3
+
+##### 5. Integration with Existing Systems (✅ COMPLETE)
+**Files Modified:**
+- `Source/Utils/CrimeUtils.cs` - Calls SocialImpactManager.OnCrimeWitnessed() when crimes are detected
+- `Source/UI/MainTabWindow_Justice.cs` - Calls SocialImpactManager.OnPawnConvicted() when convicting
+- `Source/Investigation/ExonerationSystem.cs` - Uses SocialImpactManager.OnTruthRevealed() for exoneration
+
+##### 6. Translation System (✅ COMPLETE)
+**File:** `Languages/English/Keyed/LawAndOrder_Keys.xml`
+**27 New Translation Keys:**
+- Reliability categories (5 keys)
+- Reliability factors (5 keys)
+- Reliability UI labels (8 keys)
+- Witness reliability tooltips (9 keys)
+
+#### Statistics
+- **Files Created:** 3 (753 total lines)
+  - WitnessReliability.cs (153 lines)
+  - WitnessReliabilityUtils.cs (320 lines)
+  - SocialImpactManager.cs (280 lines)
+- **Files Modified:** 4
+  - Hediff_Crimes.cs (witness reliability tracking)
+  - CrimeUtils.cs (social impact on crime witnessed)
+  - MainTabWindow_Justice.cs (social impact on conviction)
+  - ExonerationSystem.cs (social impact on truth revealed)
+- **Defs Created:** 1 (Thoughts_SocialImpact.xml, 100 lines, 9 new thoughts)
+- **Translation Keys:** 27 new keys
+- **Build Status:** ✅ 0 errors, 0 warnings
+- **Deployment:** ✅ All files compiled and deployed successfully
+
+#### Key Features
+- **5 Reliability Factors:** Distance, lighting, sight, relationship bias, intelligence
+- **Color-Coded Categories:** Visual feedback from green (reliable) to red (unreliable)
+- **Automatic Calculation:** Witness reliabilities calculated when crimes transition to Suspected
+- **Evidence Adjustment:** Evidence strength automatically adjusted based on witness reliability
+- **9 New Social Thoughts:** Complete emotional cascades through colony social networks
+- **Cascading Effects:** Crimes ripple through relationships (victim → friends → colony)
+- **Unjust Conviction Impact:** Colony morale tanks when innocents are convicted
+- **Truth Discovery Benefits:** Positive mood boost and sympathy when truth revealed
+
+### Upcoming Phases (Planned)
 
 #### Phase 6.8: Polish & Testing (Week 6)
 - Balance tuning
@@ -993,7 +1096,8 @@ Six new tuning parameters:
 | Nov 17, 2025 | Phase 6.4 | Hidden Identity system complete |
 | Nov 17, 2025 | Phase 6.5 | Intelligence Gathering system complete |
 | Nov 17, 2025 | Phase 6.6 | Social Manipulation & Accomplices complete |
-| TBD | Phase 6.7+ | Witness Reliability & beyond |
+| Nov 17, 2025 | Phase 6.7 | Witness Reliability & Social Impact complete |
+| TBD | Phase 6.8+ | Polish & Testing and beyond |
 | TBD | Phase 7+ | Future development |
 
 ---
@@ -1032,4 +1136,4 @@ Six new tuning parameters:
 
 ---
 
-**Page Last Updated:** November 17, 2025 (Phase 6.5 complete)
+**Page Last Updated:** November 17, 2025 (Phase 6.7 complete)
