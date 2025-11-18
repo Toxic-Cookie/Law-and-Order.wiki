@@ -8,8 +8,8 @@ This page tracks the implementation status of all major development phases for t
 
 ## Current Status
 
-**Active Phase:** Phase 6 - False Accusations & Infiltration (Foundation Complete)
-**Overall Progress:** Phase 0-5 Complete, Phase 6 Foundation Complete
+**Active Phase:** Phase 6 - False Accusations & Infiltration (Phases 6.1-6.5 Complete)
+**Overall Progress:** Phase 0-5 Complete, Phase 6.1-6.5 Complete (70%)
 
 ---
 
@@ -23,7 +23,7 @@ This page tracks the implementation status of all major development phases for t
 | **Phase 3** | Basic UI Implementation | ✅ Complete | 100% | Nov 13, 2025 | Nov 13, 2025 |
 | **Phase 4** | Conviction & Punishment | ✅ Complete | 100% | Nov 14, 2025 | Nov 14, 2025 |
 | **Phase 5** | Investigation & Interrogation | ✅ Complete | 100% | Nov 14, 2025 | Nov 16, 2025 |
-| **Phase 6** | False Accusations & Infiltration | 🔄 In Progress | 65% | Nov 16, 2025 | TBD |
+| **Phase 6** | False Accusations & Infiltration | 🔄 In Progress | 70% | Nov 16, 2025 | TBD |
 | **Phase 7+** | Future Development | ⏳ Planned | 0% | TBD | TBD |
 
 ---
@@ -750,17 +750,95 @@ Six new tuning parameters:
 - **Fake Names & Backstories:** Displayed until identity revealed at 100% progress
 - **Automatic Periodic Checks:** WorldComponent runs daily behavioral analysis
 
+### Phase 6.5: Intelligence Gathering (✅ COMPLETE)
+**Date Completed:** November 17, 2025
+
+#### Systems Implemented
+
+##### 1. IntelligenceData Class (✅ COMPLETE)
+**File:** `Source/Infiltration/IntelligenceData.cs` (421 lines)
+- **4 Intelligence Categories:**
+  - **Defense Intel:** Turret counts, killbox locations, combat skills, defensive strength
+  - **Wealth Intel:** Storage locations, high-value items, silver caches
+  - **Schedule Intel:** Guard shifts, unmanned periods, colonist routines
+  - **Layout Intel:** Critical infrastructure, entry points, base center location
+- **Quality Levels:** Low, Moderate, High (based on completeness + accuracy)
+- **Auto-decay:** Intel expires after 60 days
+- **Detailed Intel Gathering:** Specific data points collected per category
+- **Save/Load Support:** Full IExposable implementation
+
+##### 2. Passive Intelligence Gathering (✅ COMPLETE)
+**File:** `Source/Infiltration/Hediff_HiddenIdentity.cs` (extended)
+- **Infiltrator Intel Tracking:** Dictionary of gathered intelligence per category
+- **Automatic Gathering:** Periodic checks every 2 hours
+- **Gathering Rate:** 5% base × intelligence modifier × social skill modifier
+- **Progressive Completion:** Intelligence improves over time
+- **Stealth Mechanic:** No obvious "gathering intel" job, happens passively
+
+##### 3. WorldComponent_IntelligenceNetwork (✅ COMPLETE)
+**File:** `Source/Components/WorldComponent_IntelligenceNetwork.cs` (261 lines)
+- **Global Intelligence Registry:** Tracks all gathered intel per faction
+- **Periodic Checks:** Hourly gathering checks, daily cleanup
+- **Faction Intel Storage:** Separate intelligence database per hostile faction
+- **Transmission System:** Full intel transmission when infiltrators leave
+- **Espionage Warnings:** Player letters with threat levels (Low/Moderate/High)
+- **Save/Load:** Full persistence across save games
+
+##### 4. Intel Transmission System (✅ COMPLETE)
+**File:** `Source/Infiltration/IntelTransmissionPatches.cs` (117 lines)
+- **3 Harmony Patches:** Pawn.DeSpawn, Pawn.Destroy, Pawn.ExitMap
+- **Automatic Detection:** Triggers when infiltrators leave map
+- **Only Undetected:** Only transmits if identity not revealed
+- **Dramatic Letters:** Player receives espionage alert with threat assessment
+- **Emergency Transmission:** "TransmitIntelNow" reaction for exposed infiltrators
+
+##### 5. Intel-Based Raid Modifications (✅ COMPLETE)
+**File:** `Source/Infiltration/RaidModificationPatches.cs` (262 lines)
+- **Raid Point Modifier:** +10% to +100% based on intelligence quality
+- **4 Tactical Modifications:**
+  1. **Defense Intel → Sappers:** Bypass killboxes if detected
+  2. **Wealth Intel → Drop Pods:** Strike storage areas directly (50% chance)
+  3. **Schedule Intel → Night Raids:** +15% effectiveness if vulnerable at night
+  4. **Layout Intel → Multi-Pronged:** Edge drop assaults through multiple entry points
+- **Strategy Threshold Reduction:** High-quality intel makes advanced strategies available at lower raid points
+- **Player Warnings:** Dramatic messages about enemy tactics
+
+##### 6. Translation Keys (✅ COMPLETE)
+**File:** `Languages/English/Keyed/LawAndOrder_Keys.xml`
+**47 New Translation Keys:**
+- Intelligence categories (4 keys)
+- Quality levels (3 keys)
+- Espionage warnings (3 keys)
+- Raid modification messages (4 keys)
+- Transmission messages (3 keys)
+- Intel details tooltips (4 keys)
+- Warning descriptions (3 keys)
+- Debug messages (3 keys)
+- Additional supporting keys (20+ keys)
+
+#### Statistics
+- **Files Created:** 3 (1,061 total lines)
+  - IntelligenceData.cs (421 lines)
+  - WorldComponent_IntelligenceNetwork.cs (261 lines)
+  - IntelTransmissionPatches.cs (117 lines)
+  - RaidModificationPatches.cs (262 lines)
+- **Files Modified:** 3
+  - Hediff_HiddenIdentity.cs (intel tracking added)
+  - InfiltratorReactionHandler.cs (TransmitIntelNow reaction implemented)
+  - LawAndOrder_Keys.xml (47 translation keys)
+- **Build Status:** ✅ 0 errors, 0 warnings
+- **Deployment:** ✅ All files compiled and deployed successfully
+
+#### Key Features
+- **Passive Intelligence Gathering:** No obvious jobs, infiltrators gather intel automatically
+- **4 Intelligence Categories:** Defense, Wealth, Schedule, Layout with specific data points
+- **Progressive System:** Intel improves over time based on infiltrator intelligence and social skills
+- **Transmission on Exit:** Intel sent to faction when infiltrator leaves (revealed or not)
+- **Dramatic Raid Modifications:** Sappers, drop pods, night raids, multi-pronged assaults
+- **Player Feedback:** Espionage warning letters with threat assessment
+- **Quality-Based Scaling:** Better intel = more dangerous raids (+10% to +100% points)
+
 ### Upcoming Phases (Planned)
-
-#### Phase 6.5: Intelligence Gathering (Week 4)
-- Espionage and intel collection
-- Intelligence transmission
-- Intel-based raid modifications
-
-#### Phase 6.5: Intelligence Gathering (Week 4)
-- Espionage and intel collection
-- Intelligence transmission
-- Intel-based raid modifications
 
 #### Phase 6.6: Social Manipulation & Accomplices (Week 4-5)
 - Accomplice recruitment
@@ -797,7 +875,8 @@ Six new tuning parameters:
 | Nov 16, 2025 | Phase 6.2 | Clue & Evidence system complete |
 | Nov 16, 2025 | Phase 6.3 | False Accusation system complete |
 | Nov 17, 2025 | Phase 6.4 | Hidden Identity system complete |
-| TBD | Phase 6.5+ | Intelligence gathering & beyond |
+| Nov 17, 2025 | Phase 6.5 | Intelligence Gathering system complete |
+| TBD | Phase 6.6+ | Social Manipulation & beyond |
 | TBD | Phase 7+ | Future development |
 
 ---
@@ -832,7 +911,8 @@ Six new tuning parameters:
 | Phase 6.2 | 0 | 0 | ✅ Clean |
 | Phase 6.3 | 0 | 0 | ✅ Clean |
 | Phase 6.4 | 0 | 0 | ✅ Clean |
+| Phase 6.5 | 0 | 0 | ✅ Clean |
 
 ---
 
-**Page Last Updated:** November 17, 2025 (Phase 6.4 complete)
+**Page Last Updated:** November 17, 2025 (Phase 6.5 complete)
