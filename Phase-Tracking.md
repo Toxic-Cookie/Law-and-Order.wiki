@@ -8,8 +8,8 @@ This page tracks the implementation status of all major development phases for t
 
 ## Current Status
 
-**Active Phase:** Phase 6 - False Accusations & Infiltration (Phases 6.1-6.5 Complete)
-**Overall Progress:** Phase 0-5 Complete, Phase 6.1-6.5 Complete (70%)
+**Active Phase:** Phase 6 - False Accusations & Infiltration (Phases 6.1-6.6 Complete)
+**Overall Progress:** Phase 0-5 Complete, Phase 6.1-6.6 Complete (85%)
 
 ---
 
@@ -23,7 +23,7 @@ This page tracks the implementation status of all major development phases for t
 | **Phase 3** | Basic UI Implementation | ✅ Complete | 100% | Nov 13, 2025 | Nov 13, 2025 |
 | **Phase 4** | Conviction & Punishment | ✅ Complete | 100% | Nov 14, 2025 | Nov 14, 2025 |
 | **Phase 5** | Investigation & Interrogation | ✅ Complete | 100% | Nov 14, 2025 | Nov 16, 2025 |
-| **Phase 6** | False Accusations & Infiltration | 🔄 In Progress | 70% | Nov 16, 2025 | TBD |
+| **Phase 6** | False Accusations & Infiltration | 🔄 In Progress | 85% | Nov 16, 2025 | TBD |
 | **Phase 7+** | Future Development | ⏳ Planned | 0% | TBD | TBD |
 
 ---
@@ -431,7 +431,7 @@ Phase 6 - False Accusations & Infiltration
 
 **Status:** 🔄 IN PROGRESS
 **Started:** November 16, 2025
-**Completion:** 35% (Week 1-2 of 6)
+**Completion:** 85% (Week 1-4 of 6)
 
 ### Phase 6.1: Foundation (✅ COMPLETE)
 
@@ -838,12 +838,128 @@ Six new tuning parameters:
 - **Player Feedback:** Espionage warning letters with threat assessment
 - **Quality-Based Scaling:** Better intel = more dangerous raids (+10% to +100% points)
 
-### Upcoming Phases (Planned)
+### Phase 6.6: Social Manipulation & Accomplices (✅ COMPLETE)
+**Date Completed:** November 17, 2025
 
-#### Phase 6.6: Social Manipulation & Accomplices (Week 4-5)
-- Accomplice recruitment
-- Sabotage execution
-- Discovery mechanics
+#### Systems Implemented
+
+##### 1. CompAccomplice ThingComp (✅ COMPLETE)
+**File:** `Source/Infiltration/CompAccomplice.cs` (285 lines)
+- Tracks accomplice recruitment status
+- Stores recruiter reference (infiltrator)
+- Manages sabotage task queue (pending/completed)
+- Loyalty system (0.0-1.0 scale)
+- Automatic loyalty degradation/improvement based on mood
+- Discovery tracking with 30% base chance
+- Accomplice abandonment when loyalty drops too low
+
+##### 2. Vulnerability Calculation System (✅ COMPLETE)
+**File:** `Source/Infiltration/AccompliceUtils.cs` (348 lines)
+- **Mood-based vulnerability:** Low mood (<30%) = +20% recruitment chance
+- **Trait-based vulnerability:**
+  - Greedy: +15%
+  - Jealous: +12%
+  - Depressive (NaturalMood -2): +10%
+  - Psychopath: +8%
+  - Abrasive: +10%
+- **Backstory vulnerability:** Criminal/rebel/outcast past = +10%
+- **Relationship vulnerability:** Friend of infiltrator = +15%
+- **Social isolation:** No close relationships = +8%
+- Cumulative vulnerability calculation (0.0-1.0 range)
+
+##### 3. Accomplice Recruitment System (✅ COMPLETE)
+**Automatic periodic recruitment:**
+- WorldComponent checks every 12 hours for recruitment opportunities
+- Infiltrators target most vulnerable colonists
+- Max accomplices per infiltrator enforced (default: 2, range 0-5)
+- Initial loyalty based on vulnerability score
+- Dynamic comp assignment (no XML def needed)
+
+##### 4. Sabotage Task System (✅ COMPLETE)
+**File:** `Source/Infiltration/SabotageExecutor.cs` (550 lines)
+- **6 Sabotage Types:**
+  1. **DisableTurret:** Damage turret to 70% HP, disable power
+  2. **OpenDoor:** Force open defensive doors/gates
+  3. **StartFire:** Ignite fires in flammable locations
+  4. **BreakEquipment:** Damage critical equipment, trigger breakdowns
+  5. **CauseDistraction:** Mental break (wander/daze)
+  6. **SabotageDefenses:** Generic defense sabotage
+
+- **Intelligence-based task assignment:**
+  - High intelligence (>0.7): Strategic targets (turrets, gates)
+  - Medium intelligence (>0.5): Disruptive sabotage (fires, equipment)
+  - Low intelligence: Simple distractions
+
+##### 5. Raid-Triggered Sabotage (✅ COMPLETE)
+**File:** `Source/Infiltration/SabotageRaidPatches.cs` (95 lines)
+- Harmony patch on `IncidentWorker_RaidEnemy.TryExecuteWorker`
+- Automatic sabotage execution when raids start
+- Loyalty-based performance (low loyalty = may refuse)
+- 30% discovery chance per sabotage action
+- Cleanup patches for pawn destruction and infiltrator death
+
+##### 6. Infiltrator Reaction Integration (✅ COMPLETE)
+**Updated:** `Source/Infiltration/InfiltratorReactionHandler.cs`
+- `ActivateAccomplices` reaction fully implemented
+- Assigns sabotage tasks to all accomplices
+- Executes sabotage immediately when infiltrator exposed
+- Fallback to fleeing if no accomplices exist
+
+##### 7. Social Impact System (✅ COMPLETE)
+**File:** `Defs/ThoughtDefs/Thoughts_Accomplice.xml` (100+ lines)
+- **7 New Thought Defs:**
+  - **CaughtAsAccomplice:** -18 mood, 25 days (accomplice guilt)
+  - **ColonistBetrayed:** -8 mood, 20 days (colony-wide, stackable x3)
+  - **OpinionBetrayer:** -30 opinion for 60 days (social thought)
+  - **OpinionInfiltrator:** -40 opinion for 60 days (toward recruiter)
+  - **RecruitedByInfiltrator:** -3 mood, 15 days (initial uncertainty)
+  - **PerformedSabotage:** -12 mood, 18 days (guilt, stackable x3)
+  - **WitnessedAccompliceDiscovery:** -5 mood, 12 days (stackable x2)
+
+##### 8. Translation System (✅ COMPLETE)
+**File:** `Languages/English/Keyed/LawAndOrder_Keys.xml`
+**45+ New Translation Keys:**
+- Accomplice recruitment/discovery messages (3 keys)
+- Sabotage messages (6 keys)
+- Infiltrator activation messages (2 keys)
+- Loyalty status messages (3 keys)
+- Sabotage type labels (6 keys)
+- Settings (2 keys)
+- Vulnerability factors (7 keys, debug/tooltips)
+- Raid sabotage notifications (2 keys)
+- Additional supporting keys (14+ keys)
+
+##### 9. WorldComponent Integration (✅ COMPLETE)
+**Updated:** `Source/Components/WorldComponent_JusticeManager.cs`
+- Periodic accomplice recruitment (every 12 hours)
+- Loyalty updates (every 8 hours)
+- Automatic vulnerability checks across all player maps
+
+#### Statistics
+- **Files Created:** 4 (1,278 total lines)
+  - CompAccomplice.cs (285 lines)
+  - AccompliceUtils.cs (348 lines)
+  - SabotageExecutor.cs (550 lines)
+  - SabotageRaidPatches.cs (95 lines)
+- **Files Modified:** 3
+  - InfiltratorReactionHandler.cs (ActivateAccomplices implemented)
+  - WorldComponent_JusticeManager.cs (periodic checks added)
+  - LawAndOrder_Keys.xml (45+ translation keys)
+- **Defs Created:** 1 (Thoughts_Accomplice.xml, 100+ lines)
+- **Build Status:** ✅ 0 errors, 0 warnings
+- **Deployment:** ✅ All files compiled and ready for deployment
+
+#### Key Features
+- **Vulnerability-Based Recruitment:** 7 factors determine recruitment success
+- **Periodic Recruitment:** Infiltrators automatically recruit vulnerable colonists every 12 hours
+- **Intelligence-Based Sabotage:** Smart infiltrators assign strategic sabotage (turrets, gates)
+- **Raid Integration:** Accomplices automatically sabotage during enemy raids
+- **Discovery Mechanics:** 30% chance to be caught per sabotage action
+- **Loyalty System:** Dynamic loyalty based on mood, can abandon if too low
+- **Social Drama:** 7 new thoughts create complex emotional narratives
+- **Configurable:** Max accomplices setting (0-5, default 2)
+
+### Upcoming Phases (Planned)
 
 #### Phase 6.7: Witness Reliability & Social Impact (Week 5)
 - Credibility calculations
@@ -876,7 +992,8 @@ Six new tuning parameters:
 | Nov 16, 2025 | Phase 6.3 | False Accusation system complete |
 | Nov 17, 2025 | Phase 6.4 | Hidden Identity system complete |
 | Nov 17, 2025 | Phase 6.5 | Intelligence Gathering system complete |
-| TBD | Phase 6.6+ | Social Manipulation & beyond |
+| Nov 17, 2025 | Phase 6.6 | Social Manipulation & Accomplices complete |
+| TBD | Phase 6.7+ | Witness Reliability & beyond |
 | TBD | Phase 7+ | Future development |
 
 ---
